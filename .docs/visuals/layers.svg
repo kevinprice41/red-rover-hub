@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 760" role="img" aria-labelledby="title desc">
+  <title id="title">Document hub layers</title>
+  <desc id="desc">Authors and agents write documents to the versioned lake. The projector builds records, edges, and chunks. ClickHouse loom holds the asserted graph. The semantic runtime writes derived findings to knowledge. The gateway serves readers. The product document service is the application interface over the lake and the gateway.</desc>
+  <rect width="1100" height="760" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Document hub layers</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">Documents on the lake are the authority. The graph a reader walks is a projection of those documents.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="96" width="1020" height="72" rx="8" fill="#1f3b57"/>
+    <text x="60" y="126" font-size="15" font-weight="650" fill="#ffffff">1 · Authors and agents</text>
+    <text x="60" y="148" font-size="13" fill="#d5e4f2">People and agents write hub documents. A new link is an edit to the owning document.</text>
+
+    <rect x="40" y="180" width="1020" height="72" rx="8" fill="#2c5274"/>
+    <text x="60" y="210" font-size="15" font-weight="650" fill="#ffffff">2 · Versioned document lake · authority</text>
+    <text x="60" y="232" font-size="13" fill="#d5e4f2">Every accepted write is a new object version. Readers treat the lake as the source of asserted knowledge.</text>
+
+    <rect x="40" y="264" width="1020" height="72" rx="8" fill="#3d6b4f"/>
+    <text x="60" y="294" font-size="15" font-weight="650" fill="#ffffff">3 · Projector</text>
+    <text x="60" y="316" font-size="13" fill="#dceee3">Parses address, envelope, and closed body headings. Builds records, edges, and chunks for one generation.</text>
+
+    <rect x="40" y="348" width="1020" height="72" rx="8" fill="#3f6f8c"/>
+    <text x="60" y="378" font-size="15" font-weight="650" fill="#ffffff">4 · ClickHouse loom · asserted graph</text>
+    <text x="60" y="400" font-size="13" fill="#dceaf3">Holds the records, edges, and chunks the projector wrote. Operators do not edit loom rows.</text>
+
+    <rect x="40" y="432" width="1020" height="72" rx="8" fill="#8a5a2b"/>
+    <text x="60" y="462" font-size="15" font-weight="650" fill="#ffffff">5 · Semantic runtime · derived findings</text>
+    <text x="60" y="484" font-size="13" fill="#f3e6d6">Reads the current generation. Writes coverage, validation, and policy findings to ClickHouse knowledge.</text>
+
+    <rect x="40" y="516" width="1020" height="72" rx="8" fill="#5c4d7a"/>
+    <text x="60" y="546" font-size="15" font-weight="650" fill="#ffffff">6 · Semantic gateway · readers</text>
+    <text x="60" y="568" font-size="13" fill="#e6e0f0">Serves graph, coverage, and validation reads. Cluster DNS only. Read tools. No document writes.</text>
+
+    <rect x="40" y="600" width="1020" height="112" rx="8" fill="#4a5560"/>
+    <text x="60" y="636" font-size="15" font-weight="650" fill="#ffffff">7 · Product document service · application interface</text>
+    <text x="60" y="662" font-size="13" fill="#e4e8ec">Reads and writes the product prefix on the lake. Reads foundation. Calls the gateway for graph, coverage, and validation.</text>
+    <text x="60" y="686" font-size="13" fill="#e4e8ec">Requests projection after a document write. The service never writes a loom edge.</text>
+  </g>
+</svg>

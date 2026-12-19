@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 640" role="img" aria-labelledby="title desc">
+  <title id="title">Product document service</title>
+  <desc id="desc">Cluster callers and the validator UI talk to the product document service in namespace apps. The service reads and writes the product prefix on the document lake, reads foundation, calls the semantic gateway for graph, coverage, and validation, and requests projection after a document write. The service never writes loom edges.</desc>
+  <rect width="1180" height="640" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Product document service</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The service is the application interface over the lake and the gateway. Asserted edges stay a projection of documents.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6775"/>
+    </marker>
+  </defs>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="120" width="200" height="100" rx="8" fill="#1f3b57"/>
+    <text x="60" y="160" font-size="14" font-weight="650" fill="#ffffff">Callers</text>
+    <text x="60" y="184" font-size="12" fill="#d5e4f2">Agents and cluster services</text>
+    <text x="60" y="204" font-size="12" fill="#d5e4f2">Validator UI on the same /v1</text>
+
+    <rect x="300" y="100" width="280" height="140" rx="8" fill="#3d6b4f"/>
+    <text x="320" y="136" font-size="14" font-weight="650" fill="#ffffff">Document service · apps</text>
+    <text x="320" y="160" font-size="12" fill="#dceee3">Product document service</text>
+    <text x="320" y="180" font-size="12" fill="#dceee3">/v1 reads and product writes</text>
+    <text x="320" y="200" font-size="12" fill="#dceee3">Never writes loom edges</text>
+    <text x="320" y="220" font-size="12" fill="#dceee3">Requests projection after a write</text>
+
+    <path d="M240 170 H300" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="640" y="100" width="240" height="140" rx="8" fill="#2c5274"/>
+    <text x="660" y="136" font-size="14" font-weight="650" fill="#ffffff">Document lake</text>
+    <text x="660" y="160" font-size="12" fill="#d5e4f2">Read and write</text>
+    <text x="660" y="180" font-size="12" fill="#d5e4f2">products/{productId}</text>
+    <text x="660" y="200" font-size="12" fill="#d5e4f2">Read foundation/</text>
+    <text x="660" y="220" font-size="12" fill="#d5e4f2">New version on each write</text>
+
+    <path d="M580 170 H640" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="920" y="100" width="220" height="140" rx="8" fill="#5c4d7a"/>
+    <text x="940" y="136" font-size="14" font-weight="650" fill="#ffffff">semantic-gateway</text>
+    <text x="940" y="160" font-size="12" fill="#e6e0f0">red-rover namespace</text>
+    <text x="940" y="180" font-size="12" fill="#e6e0f0">Graph, coverage,</text>
+    <text x="940" y="200" font-size="12" fill="#e6e0f0">and validation reads</text>
+    <text x="940" y="220" font-size="12" fill="#e6e0f0">Read tools only</text>
+
+    <path d="M440 240 V280 H1030 V240" stroke="#5b6775" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <text x="700" y="272" font-size="12" fill="#5b6775">graph · coverage · validation</text>
+
+    <rect x="40" y="320" width="340" height="140" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="356" font-size="14" font-weight="650" fill="#1b2430">After a document write</text>
+    <text x="60" y="384" font-size="12" fill="#5b6775">Hub stores a new lake version</text>
+    <text x="60" y="404" font-size="12" fill="#5b6775">Hub requests projection</text>
+    <text x="60" y="424" font-size="12" fill="#5b6775">Projector rebuilds the generation</text>
+    <text x="60" y="444" font-size="12" fill="#5b6775">Gateway then serves the new pointer</text>
+
+    <rect x="420" y="320" width="340" height="140" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="440" y="356" font-size="14" font-weight="650" fill="#1b2430">What the hub may touch</text>
+    <text x="440" y="384" font-size="12" fill="#5b6775">Product prefix: read and write</text>
+    <text x="440" y="404" font-size="12" fill="#5b6775">Foundation prefixes: read</text>
+    <text x="440" y="424" font-size="12" fill="#5b6775">semantic-gateway: graph reads</text>
+    <text x="440" y="444" font-size="12" fill="#5b6775">Projection: request, then wait</text>
+
+    <rect x="800" y="320" width="340" height="140" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="820" y="356" font-size="14" font-weight="650" fill="#1b2430">What the hub never writes</text>
+    <text x="820" y="384" font-size="12" fill="#5b6775">ClickHouse loom edges</text>
+    <text x="820" y="404" font-size="12" fill="#5b6775">ClickHouse knowledge findings</text>
+    <text x="820" y="424" font-size="12" fill="#5b6775">documentation/projections/</text>
+    <text x="820" y="444" font-size="12" fill="#5b6775">Foundation documents</text>
+
+    <rect x="40" y="488" width="1100" height="112" rx="8" fill="#4a5560"/>
+    <text x="60" y="528" font-size="14" font-weight="650" fill="#ffffff">Authority stays on the lake</text>
+    <text x="60" y="556" font-size="13" fill="#e4e8ec">A caller who wants a new satisfies link writes the flow document. The projector writes the edge. The service reads the result through the gateway.</text>
+    <text x="60" y="580" font-size="13" fill="#e4e8ec">Derived findings stay in knowledge. The hub shows them. It does not copy them back as asserted edges.</text>
+  </g>
+</svg>

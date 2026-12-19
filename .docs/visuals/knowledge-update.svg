@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" role="img" aria-labelledby="title desc">
+  <title id="title">Knowledge update loop</title>
+  <desc id="desc">Coverage and findings send an author to the owning document. The author edits envelope and body links. The lake stores a new version. The projector publishes a new generation. The gateway serves it. Derived findings stay in knowledge and are not written back as edges.</desc>
+  <rect width="1180" height="560" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Knowledge update loop</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">A finding is a reason to edit a document. The graph changes only after the projector publishes the new generation.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6775"/>
+    </marker>
+  </defs>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="200" height="100" rx="8" fill="#8a5a2b"/>
+    <text x="56" y="148" font-size="14" font-weight="650" fill="#ffffff">Coverage and findings</text>
+    <text x="56" y="172" font-size="12" fill="#f3e6d6">Gateway reads knowledge</text>
+    <text x="56" y="192" font-size="12" fill="#f3e6d6">Shows the gap to the author</text>
+
+    <rect x="280" y="110" width="200" height="100" rx="8" fill="#1f3b57"/>
+    <text x="296" y="148" font-size="14" font-weight="650" fill="#ffffff">Owning document</text>
+    <text x="296" y="172" font-size="12" fill="#d5e4f2">Author opens the file</text>
+    <text x="296" y="192" font-size="12" fill="#d5e4f2">that should carry the link</text>
+
+    <rect x="520" y="110" width="200" height="100" rx="8" fill="#2c5274"/>
+    <text x="536" y="148" font-size="14" font-weight="650" fill="#ffffff">Edit links</text>
+    <text x="536" y="172" font-size="12" fill="#d5e4f2">Envelope predicates</text>
+    <text x="536" y="192" font-size="12" fill="#d5e4f2">and body link sections</text>
+
+    <rect x="760" y="110" width="180" height="100" rx="8" fill="#3d6b4f"/>
+    <text x="776" y="148" font-size="14" font-weight="650" fill="#ffffff">Lake version</text>
+    <text x="776" y="172" font-size="12" fill="#dceee3">New object version</text>
+    <text x="776" y="192" font-size="12" fill="#dceee3">New content hash</text>
+
+    <rect x="980" y="110" width="160" height="100" rx="8" fill="#3f6f8c"/>
+    <text x="996" y="148" font-size="14" font-weight="650" fill="#ffffff">Projector</text>
+    <text x="996" y="172" font-size="12" fill="#dceaf3">Records, edges,</text>
+    <text x="996" y="192" font-size="12" fill="#dceaf3">chunks, pointer</text>
+
+    <path d="M240 160 H280" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M480 160 H520" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M720 160 H760" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M940 160 H980" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="280" y="270" width="280" height="100" rx="8" fill="#5c4d7a"/>
+    <text x="300" y="308" font-size="14" font-weight="650" fill="#ffffff">New generation</text>
+    <text x="300" y="332" font-size="12" fill="#e6e0f0">current.json moves after publish</text>
+    <text x="300" y="352" font-size="12" fill="#e6e0f0">Runtime recomputes findings</text>
+
+    <rect x="620" y="270" width="280" height="100" rx="8" fill="#4a5560"/>
+    <text x="640" y="308" font-size="14" font-weight="650" fill="#ffffff">Gateway</text>
+    <text x="640" y="332" font-size="12" fill="#e4e8ec">Serves the new generation</text>
+    <text x="640" y="352" font-size="12" fill="#e4e8ec">Coverage and validation refresh</text>
+
+    <path d="M1060 210 V320 H900" stroke="#5b6775" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+    <path d="M620 320 H560" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M280 320 H140 V210" stroke="#5b6775" stroke-width="2" fill="none" marker-end="url(#arrow)"/>
+
+    <rect x="40" y="408" width="1100" height="112" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="444" font-size="14" font-weight="650" fill="#1b2430">Derived findings stay in knowledge</text>
+    <text x="60" y="472" font-size="13" fill="#5b6775">The runtime writes coverage, validation, and policy findings to ClickHouse knowledge. Those rows describe a generation.</text>
+    <text x="60" y="496" font-size="13" fill="#5b6775">They are not written back as loom edges. An author who accepts a finding edits the owning document. The next projection asserts the link.</text>
+  </g>
+</svg>

@@ -1,0 +1,13 @@
+factoryRelease: "2026.12"
+schemaVersion: "1.0"
+identity: "doc:{corpus}:{scope}:{localId}"
+vocabulary: ontology/relations.yaml
+types: ontology/types.yaml
+structural:
+  productPredicate: partOf
+  referencePredicate: references
+collections:
+  decisions: { class: PlatformDecision, idPattern: "^ADR-[A-Z0-9-]+$" }
+  stack: { class: StackContract, idPattern: "^STACK-[A-Z0-9-]+$" }
+  sdlc: { class: Workflow, idPattern: "^WF-[A-Z0-9-]+$" }
+  design-system: { class: Primitive, idPattern: "^PRIM-[A-Z0-9-]+$" }

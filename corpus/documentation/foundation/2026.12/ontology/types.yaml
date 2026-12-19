@@ -1,0 +1,130 @@
+schemaVersion: "1.0"
+classes:
+  PlatformDecision:
+    collection: decisions
+    requiredHeadings: [rule, rationale, archetypes]
+    tables:
+      archetypes: [archetype, obligation]
+    envelopeKeys: [id, type, name, status, schemaVersion, dependsOn]
+    edgeKeys: [dependsOn]
+  StackContract:
+    collection: stack
+    requiredHeadings: [boundary, provides]
+    tables:
+      provides: [name, guarantee]
+    envelopeKeys: [id, type, name, status, schemaVersion, dependsOn]
+    edgeKeys: [dependsOn]
+  Workflow:
+    collection: sdlc
+    requiredHeadings: [entry, skills, tools]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, targets]
+    edgeKeys: [targets]
+  Primitive:
+    collection: design-system
+    requiredHeadings: [tokens, states]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion]
+    edgeKeys: []
+  Product:
+    collection: product
+    requiredHeadings: []
+    tables: {}
+    envelopeKeys: [id, type, name, schemaVersion, factoryRelease, platformRevision]
+    edgeKeys: []
+  DiscoveryRun:
+    collection: discovery
+    requiredHeadings: [question, findings]
+    tables:
+      findings: [id, statement, evidence]
+    envelopeKeys: [id, type, name, status, schemaVersion, cites]
+    edgeKeys: [cites]
+  SourceEvidence:
+    collection: evidence
+    requiredHeadings: [origin, excerpt]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, supports]
+    edgeKeys: [supports]
+  Requirement:
+    collection: requirements
+    requiredHeadings: [behavior, acceptance]
+    tables:
+      acceptance: [id, given, when, then]
+    envelopeKeys: [id, type, name, status, schemaVersion, supportedBy, realizedBy]
+    edgeKeys: [supportedBy, realizedBy]
+  DesignFlow:
+    collection: product-design
+    requiredHeadings: [states]
+    tables:
+      states: [state, actor, screen, action]
+    envelopeKeys: [id, type, name, status, schemaVersion, satisfies, uses]
+    edgeKeys: [satisfies, uses]
+  ComponentContract:
+    collection: components
+    requiredHeadings: [states]
+    tables:
+      states: [state, eligibility, renders]
+    envelopeKeys: [id, type, name, status, schemaVersion, extends]
+    edgeKeys: [extends]
+  DomainOperation:
+    collection: domain
+    requiredHeadings: [entity, operation, effect]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, allocatedTo, constrainedBy]
+    edgeKeys: [allocatedTo, constrainedBy]
+  ArchitectureDecision:
+    collection: architecture
+    requiredHeadings: [decision, rationale, consequences]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, archetype, informedBy, conformsTo, guides]
+    edgeKeys: [informedBy, conformsTo, guides]
+  Specification:
+    collection: specifications
+    requiredHeadings: [outcomes]
+    tables:
+      outcomes: [state, result, effect]
+    envelopeKeys: [id, type, name, status, schemaVersion, realizes, runsOn]
+    edgeKeys: [realizes, runsOn]
+  BuildTask:
+    collection: work
+    requiredHeadings: [doneWhen, order]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, implements, dependsOn]
+    edgeKeys: [implements, dependsOn]
+  CodeSymbol:
+    collection: code-symbols
+    requiredHeadings: [path, symbol, revision, sourceSha256]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, path, symbol, revision, sourceSha256, implementsSpec]
+    edgeKeys: [implementsSpec]
+  TestEvidence:
+    collection: tests
+    requiredHeadings: [procedure, result]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, verifies]
+    edgeKeys: [verifies]
+  Change:
+    collection: changes
+    requiredHeadings: [revision, summary]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, guidedBy, shipsIn]
+    edgeKeys: [guidedBy, shipsIn]
+  Release:
+    collection: releases
+    requiredHeadings: [build, environment, changes]
+    tables:
+      changes: [id]
+    envelopeKeys: [id, type, name, status, schemaVersion, measuredBy]
+    edgeKeys: [measuredBy]
+  ProductionSignal:
+    collection: signals
+    requiredHeadings: [measure, observation]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, informs]
+    edgeKeys: [informs]
+  Service:
+    collection: services
+    requiredHeadings: [archetype, repository]
+    tables: {}
+    envelopeKeys: [id, type, name, status, schemaVersion, constrainedBy, runsOn]
+    edgeKeys: [constrainedBy, runsOn]

@@ -1,0 +1,30 @@
+{
+  "name": "@red-rover/document-hub",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n server,web -c cyan,magenta \"tsx watch --clear-screen=false src/server/index.ts\" \"vite\"",
+    "start": "node dist/server/index.js",
+    "build": "vite build && tsc -p tsconfig.server.json",
+    "check": "tsx src/server/self-check.ts",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.956.0",
+    "@hono/node-server": "^1.19.9",
+    "hono": "^4.11.4",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "yaml": "^2.8.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.2",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "concurrently": "^9.2.1",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.7"
+  }
+}

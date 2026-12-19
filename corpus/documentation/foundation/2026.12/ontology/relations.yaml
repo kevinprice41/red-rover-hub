@@ -1,0 +1,102 @@
+schemaVersion: "1.0"
+predicates:
+  supports:
+    domain: SourceEvidence
+    range: Requirement
+    transitive: false
+  cites:
+    domain: DiscoveryRun
+    range: [SourceEvidence, ProductionSignal]
+    transitive: false
+  satisfies:
+    domain: DesignFlow
+    range: Requirement
+    transitive: false
+  uses:
+    domain: DesignFlow
+    range: ComponentContract
+    transitive: false
+  extends:
+    domain: ComponentContract
+    range: Primitive
+    transitive: false
+  realizedBy:
+    domain: Requirement
+    range: DomainOperation
+    transitive: false
+  informs:
+    domain: [DesignFlow, ProductionSignal]
+    range: [ArchitectureDecision, DiscoveryRun]
+    transitive: false
+  conformsTo:
+    domain: ArchitectureDecision
+    range: PlatformDecision
+    transitive: false
+  guides:
+    domain: ArchitectureDecision
+    range: Specification
+    transitive: false
+  constrainedBy:
+    domain: [DomainOperation, Service]
+    range: [ArchitectureDecision, PlatformDecision]
+    transitive: false
+  realizes:
+    domain: Specification
+    range: DesignFlow
+    transitive: false
+  implements:
+    domain: BuildTask
+    range: Specification
+    transitive: false
+  dependsOn:
+    domain: [BuildTask, PlatformDecision, StackContract]
+    range: [BuildTask, PlatformDecision, StackContract]
+    transitive: true
+  implementsSpec:
+    domain: CodeSymbol
+    range: Specification
+    transitive: false
+  verifies:
+    domain: TestEvidence
+    range: [Requirement, Child]
+    transitive: false
+  guidedBy:
+    domain: Change
+    range: ArchitectureDecision
+    transitive: false
+  shipsIn:
+    domain: Change
+    range: Release
+    transitive: false
+  measuredBy:
+    domain: Release
+    range: ProductionSignal
+    transitive: false
+  allocatedTo:
+    domain: DomainOperation
+    range: Service
+    transitive: false
+  runsOn:
+    domain: [Service, Specification]
+    range: StackContract
+    transitive: false
+  targets:
+    domain: Workflow
+    range: DomainOperation
+    transitive: false
+  partOf:
+    domain: Any
+    range: Product
+    transitive: false
+  references:
+    domain: Any
+    range: Any
+    transitive: false
+  supportedBy:
+    domain: Requirement
+    range: SourceEvidence
+    transitive: false
+  informedBy:
+    domain: ArchitectureDecision
+    range: DesignFlow
+    transitive: false

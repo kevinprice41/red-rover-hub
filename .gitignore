@@ -1,0 +1,16 @@
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+.idea/
+.vscode/
+app/dist/
+app/node_modules/
+corpus/documentation/projections/
+deploy/kustomize/overlays/*/secrets.env

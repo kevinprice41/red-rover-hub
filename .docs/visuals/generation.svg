@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 620" role="img" aria-labelledby="title desc">
+  <title id="title">Generation publish and hold</title>
+  <desc id="desc">Generation 41 stays readable while generation 42 is written. current.json moves only after rows complete and foundation targets resolve. A hold keeps the previous pointer.</desc>
+  <rect width="1180" height="620" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Generation publish and hold</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">Readers follow current.json. A generation under construction is invisible until the pointer moves.</text>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="100" width="340" height="220" rx="8" fill="#3d6b4f"/>
+    <text x="60" y="136" font-size="15" font-weight="650" fill="#ffffff">Generation 41 · readable</text>
+    <text x="60" y="164" font-size="13" fill="#dceee3">current.json still names 41</text>
+    <text x="60" y="188" font-size="13" fill="#dceee3">Gateway and runtime read 41</text>
+    <text x="60" y="212" font-size="13" fill="#dceee3">Loom rows for 41 stay in place</text>
+    <text x="60" y="236" font-size="13" fill="#dceee3">Lake versions named by 41 stay</text>
+    <text x="60" y="276" font-size="13" fill="#dceee3">Authors can keep reading</text>
+    <text x="60" y="300" font-size="13" fill="#dceee3">while 42 is written</text>
+
+    <rect x="420" y="100" width="340" height="220" rx="8" fill="#8a5a2b"/>
+    <text x="440" y="136" font-size="15" font-weight="650" fill="#ffffff">Generation 42 · writing</text>
+    <text x="440" y="164" font-size="13" fill="#f3e6d6">Projector writes records, edges, chunks</text>
+    <text x="440" y="188" font-size="13" fill="#f3e6d6">Writes projections/.../42/manifest</text>
+    <text x="440" y="212" font-size="13" fill="#f3e6d6">Resolves product and foundation hops</text>
+    <text x="440" y="236" font-size="13" fill="#f3e6d6">Readers do not see 42 yet</text>
+    <text x="440" y="276" font-size="13" fill="#f3e6d6">Pointer stays on 41 until</text>
+    <text x="440" y="300" font-size="13" fill="#f3e6d6">the publish checks pass</text>
+
+    <rect x="800" y="100" width="340" height="220" rx="8" fill="#1f3b57"/>
+    <text x="820" y="136" font-size="15" font-weight="650" fill="#ffffff">current.json</text>
+    <text x="820" y="164" font-size="13" fill="#d5e4f2">Moves only after:</text>
+    <text x="820" y="188" font-size="13" fill="#d5e4f2">1 · loom rows for 42 are complete</text>
+    <text x="820" y="212" font-size="13" fill="#d5e4f2">2 · foundation targets resolve</text>
+    <text x="820" y="236" font-size="13" fill="#d5e4f2">against the pins in product.md</text>
+    <text x="820" y="276" font-size="13" fill="#d5e4f2">Then the pointer names 42</text>
+    <text x="820" y="300" font-size="13" fill="#d5e4f2">and readers follow the new set</text>
+
+    <path d="M380 210 H420" stroke="#5b6775" stroke-width="2"/>
+    <path d="M760 210 H800" stroke="#5b6775" stroke-width="2"/>
+
+    <rect x="40" y="352" width="540" height="228" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="388" font-size="15" font-weight="650" fill="#1b2430">Publish</text>
+    <text x="60" y="420" font-size="13" fill="#5b6775">Rows for generation 42 finish.</text>
+    <text x="60" y="444" font-size="13" fill="#5b6775">conformsTo, extends, runsOn, and targets resolve</text>
+    <text x="60" y="468" font-size="13" fill="#5b6775">in the pinned factory release and platform revision.</text>
+    <text x="60" y="500" font-size="13" fill="#5b6775">The projector writes current.json with generation 42.</text>
+    <text x="60" y="524" font-size="13" fill="#5b6775">The runtime recomputes derived findings for 42.</text>
+    <text x="60" y="548" font-size="13" fill="#5b6775">Generation 41 remains on the lake until retention drops it.</text>
+
+    <rect x="600" y="352" width="540" height="228" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="620" y="388" font-size="15" font-weight="650" fill="#1b2430">Hold</text>
+    <text x="620" y="420" font-size="13" fill="#5b6775">A missing foundation target, a platform mismatch,</text>
+    <text x="620" y="444" font-size="13" fill="#5b6775">an archetype miss, or a code digest miss holds the publish.</text>
+    <text x="620" y="476" font-size="13" fill="#5b6775">current.json stays on generation 41.</text>
+    <text x="620" y="500" font-size="13" fill="#5b6775">Readers keep the previous asserted graph.</text>
+    <text x="620" y="524" font-size="13" fill="#5b6775">The held generation manifest records the findings.</text>
+    <text x="620" y="548" font-size="13" fill="#5b6775">An author fixes the owning document, then projects again.</text>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 560" role="img" aria-labelledby="title desc">
+  <title id="title">Hub deploy path</title>
+  <desc id="desc">GitHub Actions tests, builds linux/arm64, scans, pushes a digest to the tenant ECR app repository, and opens a gitops pull request that pins the digest. Flux applies the merge to private EKS. A hosted runner never receives a kubeconfig.</desc>
+  <rect width="1180" height="560" fill="#f4f6f8"/>
+  <text x="40" y="42" font-family="ui-sans-serif, system-ui, sans-serif" font-size="22" font-weight="650" fill="#1b2430">Hub deploy path</text>
+  <text x="40" y="68" font-family="ui-sans-serif, system-ui, sans-serif" font-size="13" fill="#5b6775">The hosted runner publishes an image and a pull request. Flux applies Git to the private cluster.</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#5b6775"/>
+    </marker>
+  </defs>
+
+  <g font-family="ui-sans-serif, system-ui, sans-serif">
+    <rect x="40" y="110" width="200" height="120" rx="8" fill="#1f3b57"/>
+    <text x="60" y="146" font-size="14" font-weight="650" fill="#ffffff">1 · Test</text>
+    <text x="60" y="170" font-size="12" fill="#d5e4f2">GitHub Actions</text>
+    <text x="60" y="190" font-size="12" fill="#d5e4f2">Hosted runner</text>
+    <text x="60" y="210" font-size="12" fill="#d5e4f2">Checks on the commit</text>
+
+    <rect x="270" y="110" width="200" height="120" rx="8" fill="#2c5274"/>
+    <text x="290" y="146" font-size="14" font-weight="650" fill="#ffffff">2 · Build</text>
+    <text x="290" y="170" font-size="12" fill="#d5e4f2">linux/arm64 image</text>
+    <text x="290" y="190" font-size="12" fill="#d5e4f2">Fails without that digest</text>
+    <text x="290" y="210" font-size="12" fill="#d5e4f2">Graviton node groups</text>
+
+    <rect x="500" y="110" width="200" height="120" rx="8" fill="#3d6b4f"/>
+    <text x="520" y="146" font-size="14" font-weight="650" fill="#ffffff">3 · Scan</text>
+    <text x="520" y="170" font-size="12" fill="#dceee3">ECR scan-on-push</text>
+    <text x="520" y="190" font-size="12" fill="#dceee3">Inspector required</text>
+    <text x="520" y="210" font-size="12" fill="#dceee3">Severity gate before PR</text>
+
+    <rect x="730" y="110" width="200" height="120" rx="8" fill="#3f6f8c"/>
+    <text x="750" y="146" font-size="14" font-weight="650" fill="#ffffff">4 · Push digest</text>
+    <text x="750" y="170" font-size="12" fill="#dceaf3">Tenant ECR app repo</text>
+    <text x="750" y="190" font-size="12" fill="#dceaf3">red-rover/&lt;client&gt;/</text>
+    <text x="750" y="210" font-size="12" fill="#dceaf3">&lt;environment&gt;/app</text>
+
+    <rect x="960" y="110" width="180" height="120" rx="8" fill="#8a5a2b"/>
+    <text x="980" y="146" font-size="14" font-weight="650" fill="#ffffff">5 · GitOps PR</text>
+    <text x="980" y="170" font-size="12" fill="#f3e6d6">Pins the digest</text>
+    <text x="980" y="190" font-size="12" fill="#f3e6d6">red-rover-gitops</text>
+    <text x="980" y="210" font-size="12" fill="#f3e6d6">environments/.../products</text>
+
+    <path d="M240 170 H270" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M470 170 H500" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M700 170 H730" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+    <path d="M930 170 H960" stroke="#5b6775" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <rect x="40" y="280" width="540" height="140" rx="8" fill="#5c4d7a"/>
+    <text x="60" y="316" font-size="14" font-weight="650" fill="#ffffff">6 · Flux applies</text>
+    <text x="60" y="344" font-size="13" fill="#e6e0f0">After the pull request merges, Flux reconciles the HelmRelease.</text>
+    <text x="60" y="368" font-size="13" fill="#e6e0f0">The hub pod pulls the digest from tenant ECR through VPC endpoints.</text>
+    <text x="60" y="392" font-size="13" fill="#e6e0f0">The workload lands in namespace apps on private EKS.</text>
+
+    <rect x="600" y="280" width="540" height="140" rx="8" fill="#4a5560"/>
+    <text x="620" y="316" font-size="14" font-weight="650" fill="#ffffff">Private cluster boundary</text>
+    <text x="620" y="344" font-size="13" fill="#e4e8ec">The Kubernetes API stays private.</text>
+    <text x="620" y="368" font-size="13" fill="#e4e8ec">A hosted runner never receives a kubeconfig.</text>
+    <text x="620" y="392" font-size="13" fill="#e4e8ec">GitHub Actions uses OIDC to the image-publisher role.</text>
+
+    <rect x="40" y="448" width="1100" height="72" rx="8" fill="#ffffff" stroke="#c5ced6"/>
+    <text x="60" y="480" font-size="13" fill="#5b6775">Promotion is a digest pin in Git. Image automation stays off. Rollback is a revert of that digest commit. Flux applies the previous HelmRelease.</text>
+    <text x="60" y="502" font-size="13" fill="#5b6775">The hub repository owns the image. red-rover-gitops owns the pin. Flux owns the apply.</text>
+  </g>
+</svg>

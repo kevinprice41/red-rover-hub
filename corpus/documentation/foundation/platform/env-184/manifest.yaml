@@ -1,0 +1,19 @@
+platformRevision: env-184
+factoryRelease: "2026.12"
+schemaVersion: "1.0"
+solutions:
+  - network
+  - document-store
+  - edge
+  - identity
+  - eks
+  - bedrock
+  - clickhouse
+contracts:
+  - PLAT-NETWORK
+  - PLAT-DOCUMENT-STORE
+  - PLAT-EDGE
+  - PLAT-IDENTITY
+  - PLAT-EKS
+  - PLAT-BEDROCK
+  - PLAT-CLICKHOUSE

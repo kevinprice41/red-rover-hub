@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: document-hub
+  namespace: apps
+data:
+  environmentId: acme-primary
+  foundationBucket: REPLACE_WITH_FOUNDATION_DOCS_BUCKET
+  productBucket: REPLACE_WITH_PRODUCT_DOCS_BUCKET
