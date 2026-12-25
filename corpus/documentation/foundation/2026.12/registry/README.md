@@ -12,4 +12,12 @@ This section is the platform registry that ships with every client at this facto
 | [components/](components/) | Component | Design-system components |
 | [solutions/](solutions/) | Capability | Factory solutions |
 
-`harnessId` names the executable capability in the harness. The hub document is the design. The harness registry is the version a run dispatches.
+`harnessId` names the executable capability in the harness. The hub document is the design. The [executable catalog](../../../../registry/) contains the version a run dispatches. The harness uses that catalog for local source runs and image builds.
+
+## Product discovery
+
+The [discovery workflow](workflows/WFL-DISCOVERY.md) uses these skills with the [discovery agent](agents/AGT-DISCOVERY.md).
+
+- [Frame opportunity](skills/SKL-FRAME-OPPORTUNITY.md)
+- [Plan discovery research](skills/SKL-PLAN-DISCOVERY-RESEARCH.md)
+- [Plan product requirements](skills/SKL-PLAN-PRODUCT-REQUIREMENTS.md)

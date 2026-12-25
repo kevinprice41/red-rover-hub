@@ -1,0 +1,12 @@
+{
+  "id": "frame-opportunity",
+  "version": "1",
+  "kind": "skill",
+  "name": "Frame the product opportunity",
+  "description": "Use a concrete user experience to define the problem and the outcome worth pursuing.",
+  "scope": "",
+  "stage": "discovery",
+  "references": ["ask-user@1", "industry-interview@1", "understand-world@1"],
+  "enhances": ["factory.discovery"],
+  "text": "Start from the goal, prior caller answers, and pinned product knowledge. For a new product, ask who experienced the problem most recently, what they tried, and what happened. For an enhancement, identify the existing feature or journey, the current behavior, the requested change, and behavior users rely on. Use ask-user for the unanswered question most likely to change scope. Reflect the user's example back as a problem statement and proposed success measure for correction. Record decisions separately from assumptions."
+}
