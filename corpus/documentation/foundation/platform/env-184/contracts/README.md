@@ -1,6 +1,6 @@
 # Installed platform contracts
 
-Contracts this environment wrote. A product `runsOn` link resolves here through the platform revision pinned in `product.md`.
+Contracts this environment wrote. A product `usesTechnology` link resolves here through the platform revision pinned in `product.md`.
 
 | Id | Name | Depends on |
 | --- | --- | --- |

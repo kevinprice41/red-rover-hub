@@ -3,7 +3,7 @@ id: WF-ENHANCEMENT
 type: Workflow
 name: Enhancement workflow
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Enhancement workflow

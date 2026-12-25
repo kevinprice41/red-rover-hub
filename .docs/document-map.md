@@ -5,6 +5,7 @@ flowchart TB
   readme["README"] --> arch["architecture"]
   readme --> design["design"]
   design --> lake["lake"]
+  design --> ontology["ontology"]
   design --> graph["graph"]
   arch --> app["application"]
   graph --> app
@@ -18,6 +19,7 @@ flowchart TB
 | [architecture.md](architecture.md) | design, lake, graph | application, deploy |
 | [design.md](design.md) | narrative lifecycle | lake, graph, corpus |
 | [lake.md](lake.md) | design path grammar | service writes, projector |
+| [ontology.md](ontology.md) | lake ontology prefixes | graph load, harness reads and writes, admin Ontology |
 | [graph.md](graph.md) | design vocabulary | service reads |
 | [application.md](application.md) | lake writes, gateway tools | local, deploy |
 | [knowledge-updates.md](knowledge-updates.md) | coverage and findings | `/v1/products/:id/updates` |

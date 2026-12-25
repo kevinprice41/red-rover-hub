@@ -7,6 +7,7 @@ import {
   readDocument,
   readFoundationHop,
   readNeighborhood,
+  readProductGraph,
   readSearch,
   readStructure,
   readSymbol,
@@ -16,10 +17,24 @@ import {
   gatewayReady,
 } from "./graph.js";
 import { isProductWrite, parseKey } from "./identity.js";
+import {
+  composedParseExtras,
+  isFoundationOntologyKey,
+  ontologyManifestKey,
+  objectKindBucket,
+  parseExtension,
+  productOntologyPayload,
+  readFoundationOntology,
+  readProductExtension,
+  validateExtension,
+  writeProductExtension,
+  writeProductObjects,
+} from "./ontology.js";
 import { readJson, type Lake } from "./lake.js";
 import { applyLink, parseDocument } from "./parse.js";
+import { collectionsFor, documentInStage, isStageId, STAGES, stageContract } from "../shared/stages.js";
 import { planUpdates } from "./updates.js";
-import { buildWeave, libraryFor, loadDocuments, productPin } from "./weave.js";
+import { buildWeave, libraryFor, loadDocuments, productPin, searchWeave } from "./weave.js";
 
 export function createService(settings: Settings, lake: Lake): Hono {
   const service = new Hono();
@@ -98,7 +113,40 @@ export function createService(settings: Settings, lake: Lake): Hono {
           collection: doc.address.collection,
           scope: doc.address.scope,
         })),
+      stages: Object.values(STAGES),
     });
+  });
+
+  service.get("/products/:id/stages", async (c) => {
+    const productId = c.req.param("id");
+    scoped(c.req.header("authorization"), productId);
+    return c.json({ productId, stages: Object.values(STAGES) });
+  });
+
+  service.get("/products/:id/stages/:stage", async (c) => {
+    const productId = c.req.param("id");
+    const stage = c.req.param("stage");
+    scoped(c.req.header("authorization"), productId);
+    if (!isStageId(stage)) return c.json({ error: "unknown stage" }, 400);
+    const { weave } = await weaveFor(productId);
+    const contract = stageContract(stage);
+    const documents = weave.documents
+      .filter((doc) =>
+        documentInStage(doc.address.collection, doc.address.corpus, stage, doc.envelope.stage),
+      )
+      .map((doc) => ({
+        key: doc.address.key,
+        id: doc.id,
+        localId: doc.address.localId,
+        type: doc.address.className,
+        name: String(doc.envelope.name || doc.address.localId),
+        status: String(doc.envelope.status || "draft"),
+        collection: doc.address.collection,
+        corpus: doc.address.corpus,
+        kind: doc.envelope.kind,
+        stage: doc.envelope.stage,
+      }));
+    return c.json({ productId, stage: contract, documents });
   });
 
   service.get("/documents", async (c) => {
@@ -111,7 +159,8 @@ export function createService(settings: Settings, lake: Lake): Hono {
     const cited = requestedVersion ? undefined : await citedVersion(lake, key);
     const object = await lake.get(key, requestedVersion || cited);
     if (!object) return c.json({ error: "not found" }, 404);
-    const parsed = parseDocument(key, object.body, object.versionId);
+    const extra = address.corpus === "product" ? await composedParseExtras(lake, address.scope) : { predicates: [], classes: {} };
+    const parsed = parseDocument(key, object.body, object.versionId, extra.predicates, extra.classes);
     if (!parsed) return c.json({ error: "not a hub document", key }, 400);
     const productId = address.corpus === "product" ? address.scope : c.req.query("productId") || "";
     const graph = productId
@@ -126,10 +175,13 @@ export function createService(settings: Settings, lake: Lake): Hono {
   });
 
   service.put("/documents", async (c) => {
-    const body = await c.req.json<{ key?: string; raw?: string; predicate?: string; target?: string }>();
+    const body = await c.req.json<{ key?: string; raw?: string; predicate?: string; target?: string; stage?: string }>();
     const key = body.key || "";
     if (key.startsWith("documentation/projections/")) {
       return c.json({ error: "Projection objects are written by the projector." }, 403);
+    }
+    if (isFoundationOntologyKey(key)) {
+      return c.json({ error: "Foundation ontology is immutable." }, 403);
     }
     if (!isProductWrite(key)) {
       return c.json({ error: "Only product documents may be written." }, 403);
@@ -144,12 +196,83 @@ export function createService(settings: Settings, lake: Lake): Hono {
       raw = current.body;
     }
     if (body.predicate && body.target) raw = applyLink(raw, body.predicate, body.target);
-    const parsed = parseDocument(key, raw);
+    const extra = await composedParseExtras(lake, address.scope);
+    const parsed = parseDocument(key, raw, "local", extra.predicates, extra.classes);
     if (!parsed) return c.json({ error: "write is not a hub document" }, 400);
     if (parsed.address.scope !== address.scope) throw httpError(403, "write leaves the product prefix");
+    if (body.stage) {
+      if (!isStageId(body.stage)) return c.json({ error: "unknown stage" }, 400);
+      const writable = collectionsFor(body.stage, true);
+      if (!writable.has(parsed.address.collection)) {
+        return c.json({ error: `stage ${body.stage} cannot write ${parsed.address.collection}` }, 403);
+      }
+    }
     const versionId = await lake.put(key, raw);
     const projection = await requestProjection(settings, address.scope);
     return c.json({ key, versionId, document: parsed, projection });
+  });
+
+  service.get("/ontology", async (c) => {
+    caller(c.req.header("authorization"));
+    const release = c.req.query("release") || "2026.12";
+    return c.json(await readFoundationOntology(lake, release));
+  });
+
+  service.get("/products/:id/ontology", async (c) => {
+    const productId = c.req.param("id");
+    scoped(c.req.header("authorization"), productId);
+    const pin = productPin(await loadDocuments(lake), productId);
+    return c.json(await productOntologyPayload(lake, productId, pin?.factoryRelease || "2026.12"));
+  });
+
+  service.put("/ontology", async (c) => {
+    const body = await c.req.json<{
+      productId?: string;
+      key?: string;
+      raw?: string;
+      object?: Record<string, unknown>;
+      objects?: Record<string, Record<string, Record<string, unknown>>>;
+    }>();
+    const productId = body.productId || "";
+    const key = body.key || (productId ? ontologyManifestKey(productId) : "");
+    if (isFoundationOntologyKey(key) || key.startsWith("documentation/foundation/")) {
+      return c.json({ error: "Foundation ontology is immutable." }, 403);
+    }
+    if (!productId) {
+      return c.json({ error: "Product ontology writes need a productId." }, 400);
+    }
+    scoped(c.req.header("authorization"), productId);
+    const pin = productPin(await loadDocuments(lake), productId);
+    try {
+      let written;
+      if (body.object || body.objects) {
+        const objects = body.objects || {};
+        if (body.object) {
+          const kind = String(body.object.kind || "");
+          const id = String(body.object.id || "");
+          const bucket = objectKindBucket(kind);
+          if (!bucket || !id) throw new Error("Ontology object writes need kind and id");
+          objects[bucket] = { ...(objects[bucket] || {}), [id]: body.object };
+        }
+        written = await writeProductObjects(lake, productId, objects, pin?.factoryRelease);
+      } else {
+        const raw = body.raw || "";
+        const extension = parseExtension(raw);
+        validateExtension(extension);
+        written = await writeProductExtension(lake, productId, raw, pin?.factoryRelease);
+      }
+      const projection = await requestProjection(settings, productId);
+      return c.json({ ...written, projection });
+    } catch (error) {
+      return c.json({ error: error instanceof Error ? error.message : String(error) }, 400);
+    }
+  });
+
+  service.get("/products/:id/graph", async (c) => {
+    const productId = c.req.param("id");
+    scoped(c.req.header("authorization"), productId);
+    const { weave } = await weaveFor(productId);
+    return c.json(await readProductGraph(settings, weave, productId, c.req.header("authorization")));
   });
 
   service.get("/products/:id/graph/documents/:hubId", async (c) => {
@@ -236,7 +359,19 @@ export function createService(settings: Settings, lake: Lake): Hono {
     const productId = c.req.param("id");
     scoped(c.req.header("authorization"), productId);
     const { weave } = await weaveFor(productId);
-    return c.json(await readSearch(settings, weave, productId, c.req.query("q") || "", c.req.header("authorization")));
+    const stage = c.req.query("stage") || "";
+    const collection = c.req.query("collection") || "";
+    const result = await readSearch(settings, weave, productId, c.req.query("q") || "", c.req.header("authorization"));
+    if (!stage && !collection) return c.json(result);
+    if (stage && !isStageId(stage)) return c.json({ error: "unknown stage" }, 400);
+    const hits = ((result.hits as { id: string }[]) || searchWeave(weave, c.req.query("q") || "")).filter((hit) => {
+      const doc = weave.byId.get(hit.id);
+      if (!doc) return false;
+      if (collection && doc.address.collection !== collection) return false;
+      if (stage && !documentInStage(doc.address.collection, doc.address.corpus, stage, doc.envelope.stage)) return false;
+      return true;
+    });
+    return c.json({ ...result, stage: stage || undefined, collection: collection || undefined, hits });
   });
 
   service.get("/products/:id/updates", async (c) => {
@@ -266,12 +401,21 @@ export function createService(settings: Settings, lake: Lake): Hono {
   service.get("/products/:id/generation", async (c) => {
     const productId = c.req.param("id");
     scoped(c.req.header("authorization"), productId);
-    const pointer = await readJson(lake, `documentation/projections/product/${productId}/current.json`);
+    const pointer = await readJson<{ generation?: number }>(lake, `documentation/projections/product/${productId}/current.json`);
+    const requested = Number(c.req.query("generation") || pointer?.generation || 0);
+    const manifest = requested
+      ? await readJson<{ ontology?: Record<string, unknown>; generation?: number }>(
+          lake,
+          `documentation/projections/product/${productId}/${requested}/manifest.json`,
+        )
+      : null;
     const { weave } = await weaveFor(productId);
     return c.json({
       productId,
       pin: weave.pin,
       pointer,
+      generation: requested || null,
+      ontology: manifest?.ontology || null,
       documentCount: weave.documents.filter((doc) => doc.address.scope === productId).length,
       edgeCount: weave.edges.length,
       findingCount: weave.findings.length,

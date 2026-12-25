@@ -1,11 +1,11 @@
 ---
 id: ADR-OUTBOX
-type: PlatformDecision
+type: Decision
 name: Transactional outbox
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - ADR-DOMAIN-API
+- ADR-DOMAIN-API
 ---
 
 # Transactional outbox

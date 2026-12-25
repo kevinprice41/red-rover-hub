@@ -8,12 +8,14 @@ import {
   type HubDocument,
   type Library,
   type Neighborhood,
+  type ProductGraph,
   type Session,
   type Updates,
   type Validation,
 } from "./api";
+import { GraphView } from "./GraphView";
 
-const FOUNDATION_HOPS = new Set(["conformsTo", "runsOn", "extends", "constrainedBy"]);
+const FOUNDATION_HOPS = new Set(["conformsTo", "usesTechnology", "extends", "constrainedBy", "constrains", "deployedTo"]);
 
 type Route =
   | { name: "library" }
@@ -27,7 +29,7 @@ type Route =
 export function App() {
   const [route, setRoute] = useState<Route>(parseRoute());
   const [session, setSession] = useState<Session | null>(null);
-  const [productId, setProductId] = useState("intake-recovery");
+  const [productId, setProductId] = useState("product-a");
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -128,6 +130,7 @@ function LibraryPage({ productId, onError }: { productId: string; onError: (valu
       <h1>{library?.pin?.name || productId}</h1>
       <p className="lede">
         Factory {library?.pin?.factoryRelease || "—"} · platform {library?.pin?.platformRevision || "—"} ·
+        client {library?.pin?.clientId || "—"} · industry {library?.pin?.industryId || "—"} ·
         generation {String(library?.pointer?.generation || "unpublished")}
       </p>
       <form
@@ -167,6 +170,7 @@ function LibraryPage({ productId, onError }: { productId: string; onError: (valu
                   <a href={`#/document/${encodeURIComponent(doc.key)}`}>
                     <b>{doc.localId}</b> {doc.name}
                   </a>
+                  <span className="pill">{doc.type}</span>
                   <span className={`pill ${doc.status}`}>{doc.status}</span>
                 </li>
               ))}
@@ -241,7 +245,7 @@ function DocumentPage({
 
   return (
     <>
-      <p className="kicker">{document.address.className}</p>
+      <p className="kicker">{String(document.envelope.type || document.address.className)}</p>
       <h1>{String(document.envelope.name || document.address.localId)}</h1>
       <p className="lede">
         {document.id} · version {document.versionId}
@@ -311,43 +315,21 @@ function DocumentPage({
 }
 
 function GraphPage({ productId, onError }: { productId: string; onError: (value: string | null) => void }) {
-  const defaultId = productId === "store-pickup" ? "REQ-02" : "OP-resumeDraft";
-  const [hubId, setHubId] = useState(`doc:product:${productId}:${defaultId}`);
-  const [neighborhood, setNeighborhood] = useState<Neighborhood | null>(null);
-
-  const walk = (id: string) => {
-    onError(null);
-    api.neighborhood(productId, id).then(setNeighborhood).catch((reason: unknown) => onError(String(reason)));
-  };
+  const [graph, setGraph] = useState<ProductGraph | null>(null);
 
   useEffect(() => {
-    const next = `doc:product:${productId}:${productId === "store-pickup" ? "REQ-02" : "OP-resumeDraft"}`;
-    setHubId(next);
-    walk(next);
-  }, [productId]);
+    onError(null);
+    setGraph(null);
+    api.graph(productId).then(setGraph).catch((reason: unknown) => onError(String(reason)));
+  }, [productId, onError]);
 
   return (
     <>
-      <p className="kicker">Semantic gateway</p>
-      <h1>Typed neighborhood</h1>
-      <p className="lede">Walks send the factory vocabulary. Co-occurrence is not the traceability graph.</p>
-      <form
-        className="search"
-        onSubmit={(event) => {
-          event.preventDefault();
-          walk(hubId);
-        }}
-      >
-        <input value={hubId} onChange={(event) => setHubId(event.target.value)} />
-        <button type="submit">Walk</button>
-      </form>
-      {neighborhood ? (
-        <section className="card">
-          <h2>{neighborhood.id} · {neighborhood.source}</h2>
-          {neighborhood.gatewayError ? <p className="muted">Gateway: {neighborhood.gatewayError}. Showing the draft weave.</p> : null}
-          <EdgeList edges={neighborhood.edges} />
-        </section>
-      ) : null}
+      <p className="kicker">Product graph</p>
+      <h1>Documents and links</h1>
+      <p className="lede">Each box is a document. Each line is a named link such as specifies or uses.</p>
+      {graph?.gatewayError ? <p className="muted">Gateway: {graph.gatewayError}. Showing the draft graph.</p> : null}
+      {graph ? <GraphView graph={graph} /> : <p>Loading graph…</p>}
     </>
   );
 }

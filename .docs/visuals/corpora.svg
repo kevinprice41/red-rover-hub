@@ -35,8 +35,8 @@
     <rect x="620" y="312" width="500" height="120" rx="8" fill="#eef6f1" stroke="#b7c3ce"/>
     <text x="640" y="344" font-size="14" font-weight="650" fill="#1b2430">Product points at foundation</text>
     <text x="640" y="368" font-size="12" fill="#5b6775">conformsTo · extends · targets · runsOn</text>
-    <text x="640" y="388" font-size="12" fill="#5b6775">ADR-007 conformsTo foundation:ADR-OWNERSHIP</text>
-    <text x="640" y="408" font-size="12" fill="#5b6775">RecoveryCard extends foundation:PRIM-STATUS</text>
+    <text x="640" y="388" font-size="12" fill="#5b6775">ADR-01 conformsTo foundation:ADR-OWNERSHIP</text>
+    <text x="640" y="408" font-size="12" fill="#5b6775">CMP-01 extends foundation:PRIM-STATUS</text>
 
     <rect x="40" y="484" width="1100" height="96" rx="8" fill="#ffffff" stroke="#c5ced6"/>
     <text x="60" y="520" font-size="14" font-weight="650" fill="#1b2430">Direction of hops</text>

@@ -1,9 +1,9 @@
 ---
 id: PLAT-NETWORK
-type: StackContract
+type: Capability
 name: Installed network
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Installed network

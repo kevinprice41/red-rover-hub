@@ -26,15 +26,15 @@ flowchart LR
 
 | Gap | Owning document | Edit |
 | --- | --- | --- |
-| Approved requirement with no flow | A `DesignFlow` | Add `satisfies: REQ-…` |
-| Approved requirement with no test | A `TestEvidence` | Add `verifies: REQ-…` or `REQ-….AC-1` |
-| Platform decision with no conforming product decision | A product `ArchitectureDecision` | Add `conformsTo: foundation:ADR-…` and the matching archetype |
-| Flow with no specification | A `Specification` | Add `realizes: FLOW-…` |
-| Specification with no symbol | A `CodeSymbol` | Add `implementsSpec: SPEC-…` |
+| Approved requirement with no flow or specification | A `DesignFlow` or `Specification` | Add `specifies: REQ-…` |
+| Approved requirement with no verification | A `Verification` | Add `verifies: REQ-…` or `REQ-….AC-1` |
+| Foundation decision with no conforming product decision | A product `Decision` | Add `conformsTo: foundation:ADR-…` and the matching archetype |
+| Specification with no component | A `Component` | Add `realizes: SPEC-…` |
+| Component with no implementation | An `Implementation` | Add `implements: CMP-…` |
 | Unresolved product target | The document that named the missing id | Create the target document, or correct the id |
 | Foundation target missing | `product.md` pin, or wait for the install | Do not invent a foundation file from the service |
 | Envelope and link section disagree | The same document | Make the two sites name the same targets |
-| Code digest mismatch | The `CodeSymbol` | Update `revision` and `sourceSha256` together |
+| Code digest mismatch | The `Implementation` | Update `revision` and `sourceSha256` together |
 
 The service proposes the owning document. The caller still writes the sentence. A suggestion is not published as an edge.
 

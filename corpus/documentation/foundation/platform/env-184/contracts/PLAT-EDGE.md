@@ -1,12 +1,12 @@
 ---
 id: PLAT-EDGE
-type: StackContract
+type: Capability
 name: Installed edge
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - PLAT-NETWORK
-  - PLAT-IDENTITY
+- PLAT-NETWORK
+- PLAT-IDENTITY
 ---
 
 # Installed edge

@@ -23,6 +23,7 @@ export const api = {
     ),
   save: (payload: { key: string; raw?: string; predicate?: string; target?: string }) =>
     request("/v1/documents", { method: "PUT", body: JSON.stringify(payload) }),
+  graph: (productId: string) => request<ProductGraph>(`/v1/products/${productId}/graph`),
   neighborhood: (productId: string, hubId: string) =>
     request<Neighborhood>(`/v1/products/${productId}/graph/neighborhood/${encodeURIComponent(hubId)}`),
   foundation: (productId: string, hubId: string, predicate: string) =>
@@ -56,7 +57,7 @@ export type Session = {
 
 export type ProductSummary = {
   id: string;
-  pin: { factoryRelease: string; platformRevision: string; name: string } | null;
+  pin: { factoryRelease: string; platformRevision: string; clientId?: string; industryId?: string; name: string } | null;
   pointer: Record<string, unknown> | null;
 };
 
@@ -78,6 +79,21 @@ export type HubDocument = {
   edges: { subject: string; relation: string; object: string; resolved: boolean }[];
   findings: { code: string; statement: string }[];
   versionId: string;
+};
+
+export type ProductGraph = {
+  source: string;
+  productId: string;
+  gatewayError?: string;
+  nodes: {
+    id: string;
+    localId: string;
+    type: string;
+    name: string;
+    key?: string;
+    corpus: "product" | "foundation" | "child";
+  }[];
+  edges: { subject: string; relation: string; object: string; resolved?: boolean }[];
 };
 
 export type Neighborhood = {

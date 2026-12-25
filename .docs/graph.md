@@ -2,7 +2,7 @@
 
 The graph is the hub's documents, externalized by the semantic knowledge engine in `red-rover-graph`. The engine keeps records, document chunks, a typed entity graph, and a code index in ClickHouse. Document bytes stay in S3. A knowledge object points at the hub key and version.
 
-The projector is the only writer of hub edges. It parses the address, the envelope, and the registered sections. It does not mine prose for traceability. Prose is still indexed, so a person can search for "resume" and land on `REQ-014`. The edge from `FLOW-03` to `REQ-014` exists because the document says `satisfies`.
+The projector is the only writer of hub edges. It parses the address, the envelope, and the registered sections. It does not mine prose for traceability. Prose is still indexed, so a person can search the requirement text and land on `REQ-01`. The edge from `FLOW-01` to `REQ-01` exists because the document says `specifies`. A file under `registry/agents/` becomes an `Agent` record by the same walk.
 
 ```mermaid
 flowchart LR
@@ -25,11 +25,11 @@ The product document service does not call ClickHouse. It calls the semantic gat
 
 **Edges.** One row per weave edge. The row names the two endpoints and the predicate. Co-occurrence is not the traceability graph.
 
-**Child target.** `TEST-52 verifies REQ-014.AC-1` writes the child entity and a structural `partOf` edge from that child to `REQ-014`. The child has no file. A reader that opens the child is sent to the parent document at that row.
+**Child target.** `TEST-01 verifies REQ-01.AC-1` writes the child entity and a structural `partOf` edge from that child to `REQ-01`. The child has no file. A reader that opens the child is sent to the parent document at that row.
 
 **Prose.** The Markdown body is indexed for search. Chunks are not a source of edges.
 
-**Code.** A `CodeSymbol` writes `implementsSpec` and registers the repository and revision on the code plane.
+**Code.** An `Implementation` writes `implements` and registers the repository and revision on the code plane.
 
 **Structural edges from the path.** `partOf` the product is written with `origin: structural`.
 
@@ -60,29 +60,33 @@ Keys include the generation, so generation 41 stays readable while generation 42
 | Neighborhood an author can draw | `get_neighborhood` with the factory vocabulary, 2 hops |
 | One predicate | `traverse` |
 | Foundation document on the other side of `conformsTo` | `continue_in_foundation` |
-| Code symbol | `get_symbol` |
+| Implementation | `get_symbol` |
+| Impact of a change | `analyze_impact` |
+| Sources for a finding | `get_provenance` |
 | Requirements with no flow | `coverage` |
 | Findings on this generation | `get_validation` |
 | Search prose | `search` |
+| Documents in one SDLC stage | `query_stage` |
+| Registry entries for one stage | `query_registry` with `stage` |
 
 `get_neighborhood` without a vocabulary filter is rejected. The service always sends the factory predicate list.
 
 ## 5. Worked walk
 
-An implementation agent given `SYM-recovery-handler` at generation 42:
+An implementation agent given `SYM-01` at generation 42:
 
 ```text
-product namespace product-intake-recovery
-  SYM-recovery-handler  implementsSpec  SPEC-recovery-api
-  SPEC-recovery-api     realizes        FLOW-03
-  FLOW-03               satisfies       REQ-014
-  REQ-014               record.acceptance[AC-1]
-  RecoveryCard          extends         doc:foundation:2026.12:PRIM-STATUS
-  ADR-007               conformsTo      doc:foundation:2026.12:ADR-OWNERSHIP
-  SPEC-recovery-api     runsOn          doc:foundation:env-184:PLAT-EKS
+product namespace product-{productId}
+  SYM-01     implements      CMP-01
+  CMP-01     realizes        SPEC-01
+  SPEC-01    specifies       REQ-01
+  REQ-01     record.acceptance[AC-1]
+  CMP-01     extends         doc:foundation:2026.12:PRIM-STATUS
+  ADR-01     conformsTo      doc:foundation:2026.12:ADR-OWNERSHIP
+  SPEC-01    usesTechnology  doc:foundation:env-184:PLAT-EKS
 ```
 
-That is three hops to the requirement, then a record read for the acceptance table. `conformsTo` continues in the factory namespace. `runsOn` continues in the platform namespace. The service returns the same walk. The validator UI draws it on the document page.
+That is three hops to the requirement, then a record read for the acceptance table. `conformsTo` continues in the factory namespace. `usesTechnology` continues in the installed foundation namespace. The service returns the same walk. The validator UI draws it on the document page.
 
 ## 6. What the projection refuses to treat as truth
 

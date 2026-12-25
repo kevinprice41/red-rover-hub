@@ -1,9 +1,9 @@
 ---
 id: PRIM-ACTION
-type: Primitive
+type: Component
 name: Primary action
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Primary action

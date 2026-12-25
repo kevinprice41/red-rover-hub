@@ -4,4 +4,7 @@ Factory SDLC workflows. A workflow targets the DomainOperation class. The factor
 
 | Id | Name |
 | --- | --- |
+| [WF-DISCOVERY](WF-DISCOVERY.md) | Discovery and requirements workflow |
+| [WF-DESIGN](WF-DESIGN.md) | Product design workflow |
+| [WF-ARCHITECTURE](WF-ARCHITECTURE.md) | Product architecture workflow |
 | [WF-ENHANCEMENT](WF-ENHANCEMENT.md) | Enhancement workflow |

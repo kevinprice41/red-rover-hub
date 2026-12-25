@@ -1,11 +1,11 @@
 ---
 id: PLAT-IDENTITY
-type: StackContract
+type: Capability
 name: Installed identity
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - PLAT-NETWORK
+- PLAT-NETWORK
 ---
 
 # Installed identity

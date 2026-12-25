@@ -12,8 +12,8 @@ Call the service directly:
 
 ```bash
 curl -s http://127.0.0.1:4177/v1/status
-curl -s http://127.0.0.1:4177/v1/products/intake-recovery/coverage
-curl -s http://127.0.0.1:4177/v1/products/intake-recovery/updates
+curl -s http://127.0.0.1:4177/v1/products/product-a/coverage
+curl -s http://127.0.0.1:4177/v1/products/product-a/updates
 ```
 
 Open `http://127.0.0.1:5177` to validate the same routes in the browser.
@@ -58,4 +58,4 @@ npm run typecheck
 npm run build
 ```
 
-`npm run check` parses the seed corpus, calls `/v1`, and confirms that foundation and projection writes are rejected.
+`npm run check` parses the seed corpus, calls `/v1`, and confirms that foundation and projection writes are rejected. It also writes a product ontology object and confirms that the object version increments while cited object versions stay pinned.

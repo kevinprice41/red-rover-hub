@@ -1,12 +1,12 @@
 ---
 id: PLAT-CLICKHOUSE
-type: StackContract
+type: Capability
 name: Installed ClickHouse
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - PLAT-NETWORK
-  - PLAT-EKS
+- PLAT-NETWORK
+- PLAT-EKS
 ---
 
 # Installed ClickHouse

@@ -1,9 +1,9 @@
 ---
 id: PRIM-STATUS
-type: Primitive
+type: Component
 name: Status
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Status

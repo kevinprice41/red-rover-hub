@@ -1,11 +1,11 @@
 ---
 id: ADR-DOMAIN-API
-type: PlatformDecision
+type: Decision
 name: Domain API contract
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - ADR-OWNERSHIP
+- ADR-OWNERSHIP
 ---
 
 # Domain API contract

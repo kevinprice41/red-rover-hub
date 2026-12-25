@@ -116,6 +116,138 @@ export async function readNeighborhood(
   );
 }
 
+type GraphEdge = {
+  subject: string;
+  relation: string;
+  object: string;
+  resolved?: boolean;
+  targetNamespace?: string;
+};
+
+type GraphNode = {
+  id: string;
+  localId: string;
+  type: string;
+  name: string;
+  key?: string;
+  corpus: "product" | "foundation" | "child";
+};
+
+function localIdOf(id: string) {
+  return id.split(":").at(-1) || id;
+}
+
+function uniqueEdges(edges: GraphEdge[]) {
+  const seen = new Map<string, GraphEdge>();
+  for (const edge of edges) {
+    if (!TRACE_PREDICATES.includes(edge.relation as (typeof TRACE_PREDICATES)[number])) continue;
+    seen.set(`${edge.subject}|${edge.relation}|${edge.object}`, edge);
+  }
+  return [...seen.values()];
+}
+
+function nodesForGraph(weave: Weave, productId: string, edges: GraphEdge[]): GraphNode[] {
+  const nodes = new Map<string, GraphNode>();
+  for (const doc of weave.documents) {
+    if (doc.address.corpus !== "product" || doc.address.scope !== productId) continue;
+    if (doc.address.className === "Product") continue;
+    nodes.set(doc.id, {
+      id: doc.id,
+      localId: doc.address.localId,
+      type: doc.address.className,
+      name: String(doc.envelope.name || doc.address.localId),
+      key: doc.address.key,
+      corpus: "product",
+    });
+  }
+  for (const edge of edges) {
+    for (const id of [edge.subject, edge.object]) {
+      if (nodes.has(id)) continue;
+      const doc = weave.byId.get(id);
+      if (doc) {
+        nodes.set(id, {
+          id,
+          localId: doc.address.localId,
+          type: doc.address.className,
+          name: String(doc.envelope.name || doc.address.localId),
+          key: doc.address.key,
+          corpus: doc.address.corpus === "foundation" ? "foundation" : "product",
+        });
+        continue;
+      }
+      const parentId = id.replace(/\.[A-Za-z0-9-]+$/, "");
+      const parent = weave.byId.get(parentId);
+      nodes.set(id, {
+        id,
+        localId: localIdOf(id),
+        type: parent ? "Acceptance" : "Record",
+        name: parent ? `${parent.address.localId} ${localIdOf(id).split(".").at(-1)}` : localIdOf(id),
+        key: parent?.address.key,
+        corpus: id.includes(":foundation:") ? "foundation" : parent ? "child" : "product",
+      });
+    }
+  }
+  return [...nodes.values()].sort((left, right) => left.localId.localeCompare(right.localId));
+}
+
+function draftProductGraph(weave: Weave, productId: string) {
+  const productIds = new Set(
+    weave.documents
+      .filter((doc) => doc.address.corpus === "product" && doc.address.scope === productId)
+      .map((doc) => doc.id),
+  );
+  const edges = uniqueEdges(
+    weave.edges.filter((edge) => {
+      if (!edge.resolved) return false;
+      return (
+        productIds.has(edge.subject) ||
+        productIds.has(edge.object) ||
+        [...productIds].some((id) => edge.object.startsWith(`${id}.`))
+      );
+    }),
+  );
+  return { nodes: nodesForGraph(weave, productId, edges), edges };
+}
+
+export async function readProductGraph(
+  settings: Settings,
+  weave: Weave,
+  productId: string,
+  authorization?: string,
+) {
+  const productIds = weave.documents
+    .filter((doc) => doc.address.corpus === "product" && doc.address.scope === productId)
+    .map((doc) => doc.id);
+  if (settings.gatewayUrl && productIds.length) {
+    const collected: GraphEdge[] = [];
+    let gatewayError: string | undefined;
+    for (const id of productIds) {
+      const remote = await gatewayCall(
+        settings,
+        "get_neighborhood",
+        { productId, id, hops: 1, predicates: [...TRACE_PREDICATES] },
+        authorization,
+      );
+      if (!remote?.ok) {
+        gatewayError = remote && !remote.ok ? remote.error : "gateway unavailable";
+        break;
+      }
+      collected.push(...(((remote.body.edges as GraphEdge[]) || []) as GraphEdge[]));
+    }
+    if (!gatewayError) {
+      const edges = uniqueEdges(collected);
+      return { source: "gateway" as const, productId, nodes: nodesForGraph(weave, productId, edges), edges };
+    }
+    return {
+      source: "draft" as const,
+      productId,
+      gatewayError,
+      ...draftProductGraph(weave, productId),
+    };
+  }
+  return { source: "draft" as const, productId, ...draftProductGraph(weave, productId) };
+}
+
 export async function readCoverage(
   settings: Settings,
   weave: Weave,
@@ -262,12 +394,12 @@ export async function readSymbol(
   if (remote?.ok) return { source: "gateway" as const, ...remote.body };
   const doc = weave.byId.get(expandId(productId, hubId));
   if (!doc) return null;
-  const edges = doc.edges.filter((edge) => edge.relation === "implementsSpec");
+  const edges = doc.edges.filter((edge) => edge.relation === "implements");
   return draftFallback(
     {
       source: "draft" as const,
       record: { id: doc.id, type: doc.address.className, name: doc.envelope.name, revision: doc.envelope.revision },
-      implementsSpec: edges,
+      implements: edges,
       revision: doc.envelope.revision,
     },
     remote,

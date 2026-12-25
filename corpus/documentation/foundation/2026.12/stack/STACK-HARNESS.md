@@ -1,12 +1,12 @@
 ---
 id: STACK-HARNESS
-type: StackContract
+type: Capability
 name: Agent harness
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - STACK-CONTROL-PLANE
-  - STACK-DATA-PLANE
+- STACK-CONTROL-PLANE
+- STACK-DATA-PLANE
 ---
 
 # Agent harness

@@ -1,9 +1,9 @@
 ---
 id: STACK-CONTROL-PLANE
-type: StackContract
+type: Capability
 name: Control plane
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 ---
 
 # Control plane

@@ -21,13 +21,13 @@
 
     <rect x="60" y="360" width="580" height="88" rx="8" fill="#3d6b4f"/>
     <text x="80" y="392" font-size="14" font-weight="650" fill="#ffffff">products/{productId}</text>
-    <text x="80" y="416" font-size="12" fill="#dceee3">products/intake-recovery/ · product.md and collection documents</text>
+    <text x="80" y="416" font-size="12" fill="#dceee3">products/{productId}/ · product.md and collection documents</text>
     <text x="80" y="434" font-size="12" fill="#dceee3">Writer: product document service</text>
 
     <rect x="60" y="464" width="580" height="148" rx="8" fill="#5c4d7a"/>
     <text x="80" y="496" font-size="14" font-weight="650" fill="#ffffff">projections/{corpus}/{scope}/{generation}</text>
-    <text x="80" y="520" font-size="12" fill="#e6e0f0">projections/product/intake-recovery/42/ · manifest, records, links</text>
-    <text x="80" y="540" font-size="12" fill="#e6e0f0">projections/product/intake-recovery/current.json · generation pointer</text>
+    <text x="80" y="520" font-size="12" fill="#e6e0f0">projections/product/{productId}/42/ · manifest, records, links</text>
+    <text x="80" y="540" font-size="12" fill="#e6e0f0">projections/product/{productId}/current.json · generation pointer</text>
     <text x="80" y="560" font-size="12" fill="#e6e0f0">Also foundation/{release} and platform/{revision}</text>
     <text x="80" y="584" font-size="12" fill="#e6e0f0">Writer: projection worker</text>
 

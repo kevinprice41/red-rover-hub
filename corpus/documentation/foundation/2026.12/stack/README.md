@@ -8,3 +8,6 @@ The opinionated stack a factory release describes, independent of what one envir
 | [STACK-DATA-PLANE](STACK-DATA-PLANE.md) | Data plane | STACK-CONTROL-PLANE |
 | [STACK-HARNESS](STACK-HARNESS.md) | Agent harness | STACK-CONTROL-PLANE, STACK-DATA-PLANE |
 | [STACK-OBSERVABILITY](STACK-OBSERVABILITY.md) | Observability | STACK-CONTROL-PLANE, STACK-DATA-PLANE |
+| [STACK-USER-MGMT](STACK-USER-MGMT.md) | User management | STACK-CONTROL-PLANE |
+| [STACK-ORG-MGMT](STACK-ORG-MGMT.md) | Organization management | STACK-USER-MGMT |
+| [STACK-ACCESS-MGMT](STACK-ACCESS-MGMT.md) | Access management | STACK-USER-MGMT |

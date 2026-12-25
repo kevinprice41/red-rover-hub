@@ -41,7 +41,7 @@ A reader of the lake alone can open a Markdown file. A reader of the graph alone
 | What does this document contain? | Markdown at a version | Record fields and tables | Both, with the generation anchor |
 | What does this document cite? | Link sections | Typed one-hop edges | Neighborhood drawn from the gateway |
 | Which requirements have no flow? | Manual search | Coverage | Coverage, then the owning document |
-| How do I add a `satisfies` link? | Edit `FLOW-03.md` | No write tool | Write the file, then request projection |
+| How do I add a `specifies` link? | Edit the flow document | No write tool | Write the file, then request projection |
 
 ## 3. Alignment with the graph engine
 
@@ -53,8 +53,8 @@ The service calls the same read tools the gateway already publishes:
 | `get_structure` | Tables only |
 | `get_neighborhood` | Typed traverse, vocabulary filter, default 2 hops |
 | `traverse` | One predicate, transitive for `dependsOn` |
-| `continue_in_foundation` | Open `conformsTo`, `runsOn`, `extends`, or `constrainedBy` in the foundation or platform namespace |
-| `get_symbol` | Code-symbol record and `implementsSpec` |
+| `continue_in_foundation` | Open `conformsTo`, `usesTechnology`, `extends`, or `constrainedBy` in the foundation namespace |
+| `get_symbol` | Implementation record and `implements` |
 | `coverage` | Unmet requirements, unverified requirements, unapplied decisions, digest mismatches |
 | `get_validation` | Manifest findings and derived findings |
 | `search` | Prose search that lands on a hub id |
@@ -68,7 +68,7 @@ When the gateway is unreachable, the service parses the lake itself and builds a
 | --- | --- | --- |
 | Product document service | `documentation/products/{productId}/` | Foundation prefixes, another product, `documentation/projections/` |
 | Platform publisher | `documentation/foundation/{release}/` | Product prefixes |
-| Platform install | `documentation/foundation/platform/{revision}/` | Factory release objects, product prefixes |
+| Platform install | `documentation/foundation/platform/{revision}/`, including `registry/` | Factory release objects, product prefixes |
 | Projection worker | `documentation/projections/` | Source documents |
 
 A service write puts a new object version. It does not overwrite a published generation's cited bytes; S3 versioning keeps the cited version. After the put, the service asks the projector to project. The pointer moves only when the projector's gates pass.

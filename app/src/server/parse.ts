@@ -13,13 +13,39 @@ const HEADING = /^(#{1,6})\s+(.+?)\s*$/;
 const WIKILINK = /\[\[([^\]]+)\]\]/g;
 const MDLINK = /\[([^\]]*)\]\(([^)]+)\)/g;
 const TABLE_ROW = /^\|(.+)\|$/;
-const PREDICATES = new Set<string>(FACTORY_PREDICATES);
+function predicateSet(extra: Iterable<string> = []): Set<string> {
+  return new Set<string>([...FACTORY_PREDICATES, ...extra]);
+}
 
 export function contentHash(raw: string): string {
   return `sha256:${createHash("sha256").update(raw, "utf8").digest("hex")}`;
 }
 
-export function parseDocument(key: string, raw: string, versionId = "local"): ParsedDocument | null {
+export function typeMatchesCollection(
+  declared: string,
+  className: string,
+  classes: Record<string, { subclassOf?: unknown }> = {},
+): boolean {
+  if (!declared || declared === className) return true;
+  let current = declared;
+  const seen = new Set<string>();
+  while (current && !seen.has(current)) {
+    seen.add(current);
+    const parent = classes[current]?.subclassOf;
+    const parentId = parent && typeof parent === "object" ? String((parent as { id?: string }).id || "") : String(parent || "");
+    if (parentId === className) return true;
+    current = parentId;
+  }
+  return false;
+}
+
+export function parseDocument(
+  key: string,
+  raw: string,
+  versionId = "local",
+  extraPredicates: Iterable<string> = [],
+  extraClasses: Record<string, { subclassOf?: unknown }> = {},
+): ParsedDocument | null {
   const address = parseKey(key);
   if (!address) return null;
   const findings: Finding[] = [];
@@ -47,7 +73,7 @@ export function parseDocument(key: string, raw: string, versionId = "local"): Pa
       statement: `Frontmatter id ${declaredId} does not match filename ${address.localId}.`,
     });
   }
-  if (envelope.type && envelope.type !== address.className) {
+  if (envelope.type && !typeMatchesCollection(String(envelope.type), address.className, extraClasses)) {
     findings.push({
       code: "identity.type",
       subject: id,
@@ -56,7 +82,7 @@ export function parseDocument(key: string, raw: string, versionId = "local"): Pa
   }
 
   const { sections, tables } = splitBody(body);
-  const edges = extractEdges(address.corpus, address.scope, id, envelope, sections, body, findings);
+  const edges = extractEdges(address.corpus, address.scope, id, envelope, sections, body, findings, extraPredicates);
   return {
     address,
     id,
@@ -134,14 +160,16 @@ function extractEdges(
   sections: Record<string, string>,
   body: string,
   findings: Finding[],
+  extraPredicates: Iterable<string> = [],
 ): Edge[] {
+  const predicates = predicateSet(extraPredicates);
   const envelopeEdges = new Map<string, Edge>();
   const sectionEdges = new Map<string, Edge>();
 
   for (const [key, value] of Object.entries(envelope)) {
     if (["id", "type", "name", "status", "schemaVersion"].includes(key)) continue;
     if (!Array.isArray(value)) continue;
-    if (!PREDICATES.has(key)) {
+    if (!predicates.has(key)) {
       findings.push({
         code: "schema.closed",
         subject,
@@ -164,7 +192,7 @@ function extractEdges(
   }
 
   for (const [heading, text] of Object.entries(sections)) {
-    if (!PREDICATES.has(heading)) continue;
+    if (!predicates.has(heading)) continue;
     linkTargets(text).forEach((token, index) => {
       const object = resolveToken(corpus, scope, token);
       sectionEdges.set(`${heading}|${object}`, {
@@ -244,8 +272,10 @@ export function resolveToken(corpus: string, scope: string, token: string): stri
   if (trimmed.includes("/")) {
     const name = trimmed.split("/").at(-1) || trimmed;
     const local = name.endsWith(".md") ? name.slice(0, -3) : name;
+    if (corpus === "product" && local === "product") return hubId(corpus, scope, scope);
     return hubId(corpus, scope, local);
   }
+  if (corpus === "product" && trimmed === "product") return hubId(corpus, scope, scope);
   return hubId(corpus, scope, trimmed);
 }
 
@@ -280,6 +310,7 @@ function tokenFromHref(href: string): string | null {
   const clean = href.split("#")[0];
   if (clean.startsWith("foundation:")) return clean;
   const name = clean.split("/").at(-1) || "";
+  if (name === "product.md") return null;
   if (name.endsWith(".md")) return name.slice(0, -3);
   return name || null;
 }

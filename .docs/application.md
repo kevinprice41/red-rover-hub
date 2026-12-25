@@ -25,9 +25,14 @@ The official routes are under `/v1`. Every graph response carries `source: gatew
 | `GET` | `/readyz` | Lake reachable |
 | `GET` | `/v1/status` | Environment, lake mode, gateway reachability, current products |
 | `GET` | `/v1/products` | Product ids, pins, and generation pointers |
-| `GET` | `/v1/products/:id` | Collections, foundation documents, pin, and pointer |
+| `GET` | `/v1/products/:id` | Collections, foundation documents, pin, pointer, and stages |
+| `GET` | `/v1/products/:id/stages` | The opinionated stage contracts |
+| `GET` | `/v1/products/:id/stages/:stage` | Documents the stage may read, including foundation hops |
 | `GET` | `/v1/documents?key=` | Parsed document. When a generation is published, the cited version |
-| `PUT` | `/v1/documents` | Write a product document. Foundation and projection keys are rejected |
+| `PUT` | `/v1/documents` | Write a product document. Foundation and projection keys are rejected. Optional `stage` limits the write to that stage's collections |
+| `GET` | `/v1/ontology` | Foundation ontology files, objects, and pins for a factory release |
+| `GET` | `/v1/products/:id/ontology` | Product object pins, object bodies, composed extension, and foundation payload |
+| `PUT` | `/v1/ontology` | Write a product ontology object, a set of objects, or a composed extension bundle. Foundation writes are rejected |
 | `GET` | `/v1/products/:id/graph/documents/:hubId` | Gateway `get_document` |
 | `GET` | `/v1/products/:id/graph/structure/:hubId` | Gateway `get_structure` |
 | `GET` | `/v1/products/:id/graph/neighborhood/:hubId` | Gateway `get_neighborhood` with the factory vocabulary |
@@ -37,10 +42,10 @@ The official routes are under `/v1`. Every graph response carries `source: gatew
 | `GET` | `/v1/products/:id/graph/context/:hubId` | Gateway `get_context` |
 | `GET` | `/v1/products/:id/coverage` | Gateway `coverage` |
 | `GET` | `/v1/products/:id/validation` | Gateway `get_validation` |
-| `GET` | `/v1/products/:id/search?q=` | Gateway `search` |
+| `GET` | `/v1/products/:id/search?q=` | Gateway `search`. Optional `stage` and `collection` limit the hits |
 | `GET` | `/v1/products/:id/updates` | Update plan from coverage, validation, and the lake |
 | `POST` | `/v1/products/:id/project` | Ask the projector to project |
-| `GET` | `/v1/products/:id/generation` | `current.json` and generation counts |
+| `GET` | `/v1/products/:id/generation` | `current.json`, generation counts, and the ontology object pins recorded on that generation |
 
 `GET /api/docs/*` serves the design documentation to the validator. System callers do not need it.
 
@@ -74,14 +79,14 @@ sequenceDiagram
   participant Lake
   participant Projector
   participant Gateway
-  Caller->>Service: PUT FLOW-03 with satisfies REQ-014
+  Caller->>Service: PUT FLOW-01 with specifies REQ-01
   Service->>Service: Reject foundation keys, projection keys, and foreign prefixes
   Service->>Lake: Put new object version
   Service->>Projector: POST /project
   Projector->>Lake: Read documents, write generation, move pointer
   Caller->>Service: GET coverage
   Service->>Gateway: coverage
-  Gateway-->>Service: REQ-014 no longer unmet
+  Gateway-->>Service: REQ-01 no longer unmet
 ```
 
 A write stores Markdown. It can add a predicate target to the envelope and to the matching link section so the two sites agree. It does not POST an edge to the gateway.

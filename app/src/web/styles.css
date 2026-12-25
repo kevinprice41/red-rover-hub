@@ -57,6 +57,7 @@ a { color: inherit; }
   border-bottom: 1px solid rgba(255, 255, 255, 0.04);
 }
 .page { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 36px 0 72px; }
+.page:has(.graph-board) { width: min(1560px, calc(100% - 40px)); }
 .kicker {
   margin: 0 0 12px;
   color: var(--coral);
@@ -105,6 +106,39 @@ textarea, pre {
 }
 .edges li { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; }
 .edges span { color: var(--coral); font-size: 13px; }
+.graph-board {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 16px;
+  margin-top: 24px;
+  align-items: start;
+}
+.graph-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.graph-edge path { fill: none; stroke: #3a4a63; stroke-width: 1.4; }
+.graph-edge text { fill: var(--muted); font-size: 10px; }
+.graph-edge.is-dim, .graph-node.is-dim { opacity: 0.22; }
+.graph-node { cursor: pointer; }
+.graph-node rect { fill: #1d2a3d; stroke: var(--cyan); }
+.graph-node.foundation rect { stroke: var(--coral); }
+.graph-node.child rect { stroke: #8ea0b8; }
+.graph-node.is-selected rect { fill: #24344c; stroke-width: 2; }
+.graph-node-id { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.graph-node-name { fill: var(--muted); font-size: 10px; }
+.graph-detail {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px;
+}
+.graph-detail h2 { margin-top: 0; }
+.graph-detail a { color: var(--cyan); }
 table { width: 100%; border-collapse: collapse; font-size: 14px; }
 th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 6px; }
 .count { font-family: var(--serif); font-size: 42px; margin: 0; }
@@ -124,6 +158,6 @@ th, td { border-bottom: 1px solid var(--line); text-align: left; padding: 6px; }
 .foundation-list { columns: 2; }
 @media (max-width: 860px) {
   .nav, .status-bar { flex-wrap: wrap; }
-  .split, .design { grid-template-columns: 1fr; }
+  .split, .design, .graph-board { grid-template-columns: 1fr; }
   .design aside { position: static; background: var(--bg); padding-bottom: 12px; }
 }

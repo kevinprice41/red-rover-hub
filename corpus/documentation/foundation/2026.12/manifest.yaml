@@ -7,7 +7,14 @@ structural:
   productPredicate: partOf
   referencePredicate: references
 collections:
-  decisions: { class: PlatformDecision, idPattern: "^ADR-[A-Z0-9-]+$" }
-  stack: { class: StackContract, idPattern: "^STACK-[A-Z0-9-]+$" }
+  decisions: { class: Decision, idPattern: "^ADR-[A-Z0-9-]+$" }
+  stack: { class: Capability, idPattern: "^STACK-[A-Z0-9-]+$" }
   sdlc: { class: Workflow, idPattern: "^WF-[A-Z0-9-]+$" }
-  design-system: { class: Primitive, idPattern: "^PRIM-[A-Z0-9-]+$" }
+  design-system: { class: Component, idPattern: "^PRIM-[A-Z0-9-]+$" }
+  registry/agents: { class: Agent, idPattern: "^AGT-[A-Z0-9-]+$" }
+  registry/skills: { class: Skill, idPattern: "^SKL-[A-Z0-9-]+$" }
+  registry/tools: { class: Tool, idPattern: "^TOL-[A-Z0-9-]+$" }
+  registry/workflows: { class: RegistryWorkflow, idPattern: "^WFL-[A-Z0-9-]+$" }
+  registry/scripts: { class: Script, idPattern: "^SCR-[A-Z0-9-]+$" }
+  registry/solutions: { class: Capability, idPattern: "^STACK-[A-Z0-9-]+$" }
+  registry/components: { class: Component, idPattern: "^PRIM-[A-Z0-9-]+$" }

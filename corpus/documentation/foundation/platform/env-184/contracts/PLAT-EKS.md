@@ -1,11 +1,11 @@
 ---
 id: PLAT-EKS
-type: StackContract
+type: Capability
 name: Installed EKS
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - PLAT-NETWORK
+- PLAT-NETWORK
 ---
 
 # Installed EKS

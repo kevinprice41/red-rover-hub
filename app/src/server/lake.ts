@@ -74,8 +74,18 @@ class FilesystemLake implements Lake {
   }
 }
 
+function s3Client(): S3Client {
+  const endpoint = process.env.AWS_ENDPOINT_URL || process.env.S3_ENDPOINT_URL || "";
+  if (!endpoint) return new S3Client({});
+  return new S3Client({
+    endpoint,
+    forcePathStyle: true,
+    region: process.env.AWS_DEFAULT_REGION || process.env.AWS_REGION || "us-east-1",
+  });
+}
+
 class S3Lake implements Lake {
-  private client = new S3Client({});
+  private client = s3Client();
   private foundationBucket: string;
   private productBucket: string;
 

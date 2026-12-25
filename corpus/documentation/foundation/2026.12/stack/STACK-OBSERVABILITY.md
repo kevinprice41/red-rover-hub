@@ -1,12 +1,12 @@
 ---
 id: STACK-OBSERVABILITY
-type: StackContract
+type: Capability
 name: Observability
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - STACK-CONTROL-PLANE
-  - STACK-DATA-PLANE
+- STACK-CONTROL-PLANE
+- STACK-DATA-PLANE
 ---
 
 # Observability

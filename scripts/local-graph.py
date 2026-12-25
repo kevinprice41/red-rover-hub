@@ -22,7 +22,6 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 os.environ.setdefault("LAKE_ROOT", str(HUB_ROOT / "corpus"))
-os.environ.setdefault("ONTOLOGY_DIR", str(GRAPH_ROOT / "ontology"))
 os.environ.setdefault("STORE_BACKEND", "memory")
 os.environ.setdefault("REQUIRE_AUTH", "false")
 os.environ.setdefault("LISTEN_HOST", "127.0.0.1")

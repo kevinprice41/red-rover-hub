@@ -20,7 +20,7 @@ Writers:
 | Writer | May write | May not write |
 | --- | --- | --- |
 | Platform publisher, at install and at factory upgrade | `documentation/foundation/{release}/` | Any product prefix |
-| Platform install, when the deployment record is applied | `documentation/foundation/platform/{platformRevision}/` | Factory release objects, product prefixes |
+| Platform install, when the deployment record is applied | `documentation/foundation/platform/{platformRevision}/`, including `registry/` | Factory release objects, product prefixes |
 | Product document service | `documentation/products/{productId}/` | Foundation prefixes, another product's prefix |
 | Projection worker | `documentation/projections/` | Source documents |
 
@@ -28,7 +28,7 @@ Writers:
 flowchart LR
   publisher["Platform publisher"] --> factory["foundation/2026.12/"]
   install["Platform install"] --> revision["foundation/platform/env-184/"]
-  service["Product document service"] --> product["products/intake-recovery/"]
+  service["Product document service"] --> product["products/{productId}/"]
   factory --> worker["Projection worker"]
   revision --> worker
   product --> worker
@@ -45,19 +45,59 @@ documentation/
 │   ├── {factoryRelease}/                 # immutable
 │   │   ├── manifest.yaml
 │   │   ├── ontology/
+│   │   │   ├── manifest.yaml
 │   │   │   ├── types.yaml
-│   │   │   └── relations.yaml
+│   │   │   ├── relations.yaml
+│   │   │   ├── vocabulary.ttl
+│   │   │   ├── shapes.ttl
+│   │   │   ├── policy.ttl
+│   │   │   └── objects/{kind}/{name}.yaml
 │   │   ├── decisions/
 │   │   ├── stack/
 │   │   ├── sdlc/
-│   │   └── design-system/
+│   │   ├── design-system/
+│   │   └── registry/
+│   │       ├── agents/
+│   │       ├── skills/
+│   │       ├── tools/
+│   │       ├── workflows/
+│   │       ├── scripts/
+│   │       ├── components/
+│   │       └── solutions/
 │   └── platform/
 │       └── {platformRevision}/           # immutable, this environment
 │           ├── manifest.yaml
-│           └── contracts/
+│           ├── contracts/
+│           └── registry/
+│               ├── agents/
+│               ├── skills/
+│               ├── tools/
+│               ├── workflows/
+│               ├── scripts/
+│               ├── components/
+│               └── solutions/
 ├── products/
 │   └── {productId}/
 │       ├── product.md
+│       ├── ontology/
+│       │   ├── manifest.yaml
+│       │   ├── extension.yaml
+│       │   ├── objects/{kind}/{name}.yaml
+│       │   └── versions/{kind}/{name}/{n}.yaml
+│       ├── clients/
+│       ├── industries/
+│       ├── policies/
+│       ├── organizations/
+│       ├── groups/
+│       ├── users/
+│       ├── roles/
+│       ├── permissions/
+│       ├── features/
+│       ├── objectives/
+│       ├── journeys/
+│       ├── interactions/
+│       ├── preferences/
+│       ├── outcomes/
 │       ├── discovery/
 │       ├── evidence/
 │       ├── requirements/
@@ -67,12 +107,20 @@ documentation/
 │       ├── services/
 │       ├── architecture/
 │       ├── specifications/
+│       ├── interfaces/
 │       ├── work/
-│       ├── code-symbols/
-│       ├── tests/
+│       ├── implementations/
+│       ├── verifications/
 │       ├── changes/
 │       ├── releases/
-│       └── signals/
+│       ├── observations/
+│       └── registry/
+│           ├── agents/
+│           ├── skills/
+│           ├── tools/
+│           ├── workflows/
+│           ├── scripts/
+│           └── components/
 └── projections/                          # cache, safe to delete
     └── {corpus}/{scope}/{generation}/
         ├── manifest.json
@@ -89,17 +137,25 @@ A contract file is omitted when the deployment record does not list that solutio
 ```text
 documentation/foundation/{factoryRelease}/manifest.yaml
 documentation/foundation/{factoryRelease}/ontology/{file}
+documentation/foundation/{factoryRelease}/ontology/objects/{kind}/{name}.yaml
 documentation/foundation/{factoryRelease}/{collection}/{localId}.md
+documentation/foundation/{factoryRelease}/registry/{kind}/{localId}.md
 documentation/foundation/platform/{platformRevision}/manifest.yaml
 documentation/foundation/platform/{platformRevision}/contracts/{localId}.md
+documentation/foundation/platform/{platformRevision}/registry/{kind}/{localId}.md
 documentation/products/{productId}/product.md
+documentation/products/{productId}/ontology/manifest.yaml
+documentation/products/{productId}/ontology/extension.yaml
+documentation/products/{productId}/ontology/objects/{kind}/{name}.yaml
+documentation/products/{productId}/ontology/versions/{kind}/{name}/{n}.yaml
 documentation/products/{productId}/{collection}/{localId}.md
+documentation/products/{productId}/registry/{kind}/{localId}.md
 documentation/projections/{corpus}/{scope}/{generation}/…
 ```
 
-`{collection}` is one path segment from the collection table in [design.md](design.md). Document ids match `^[A-Z][A-Z0-9]*-[A-Za-z0-9-]+$` (`REQ-014`, `ADR-OWNERSHIP`, `OP-resumeDraft`, `PLAT-EKS`, `STACK-DATA-PLANE`). The product root id matches the `{productId}` segment.
+`{collection}` is one path segment from the collection table in [design.md](design.md). Document ids match `^[A-Z][A-Z0-9]*-[A-Za-z0-9-]+$` (`REQ-01`, `ADR-OWNERSHIP`, `OP-01`, `PLAT-EKS`, `STACK-DATA-PLANE`). The product root id matches the `{productId}` segment.
 
-Code, images, and prototype bundles are not hub documents. A `CodeSymbol` stores `path`, `symbol`, `revision`, and `sourceSha256`. The bytes stay in the repository the service names. A design image may sit beside a flow as an attachment key `documentation/products/{productId}/attachments/{localId}/{file}`. The attachment is not a node.
+Code, images, and prototype bundles are not hub documents. An `Implementation` stores `path`, `symbol`, `revision`, and `sourceSha256`. The bytes stay in the repository the service names. A design image may sit beside a flow as an attachment key `documentation/products/{productId}/attachments/{localId}/{file}`. The attachment is not a node.
 
 ## 3. Object anatomy
 
@@ -107,28 +163,28 @@ The object body is UTF-8 Markdown. Frontmatter is YAML between the first two `--
 
 ```markdown
 ---
-id: FLOW-03
+id: FLOW-01
 type: DesignFlow
-name: Resume the saved draft
+name: Carry out the required behavior
 status: approved
 schemaVersion: "1.0"
-satisfies:
-  - REQ-014
+specifies:
+  - REQ-01
 uses:
-  - RecoveryCard
+  - CMP-01
 ---
 
-# Resume the saved draft
+# Carry out the required behavior
 
 ## states
 
 | state | actor | screen | action |
 | --- | --- | --- | --- |
-| active | owner | application list | Resume application |
+| ready | owner | primary screen | Take the permitted action |
 
-## satisfies
+## specifies
 
-- [REQ-014 · Resume an active draft](../requirements/REQ-014.md)
+- [REQ-01 · Record the required behavior](../requirements/REQ-01.md)
 ```
 
 S3 user metadata mirrors the envelope so a listing can classify an object without parsing it. The body wins when they differ; reconciliation repairs the metadata.
@@ -145,7 +201,9 @@ Versioning is S3 versioning. Authors put a new version. They do not overwrite a 
 
 ## 4. Manifests that travel with the bytes
 
-The factory manifest is the contract the projector loads for every product pinned to that release. `relations.yaml` is the predicate table in [design.md](design.md). `types.yaml` is the section contract. The projector treats a factory release whose `types.yaml` and `relations.yaml` disagree as unloadable.
+The factory manifest is the contract the projector loads for every product pinned to that release. The ontology for that release lives at `documentation/foundation/{factoryRelease}/ontology/`. `relations.yaml` is the foundation predicate table in [design.md](design.md). `types.yaml` is the section contract. `manifest.yaml` names the factory release and the foundation `ontologyVersion`. Each foundation class, predicate, and shape is also a lake object under `objects/{kind}/{name}.yaml`. Those objects are version 1 for the release. The projector treats a factory release whose `types.yaml` and `relations.yaml` disagree as unloadable. Foundation ontology files are immutable. A later factory release is a new prefix.
+
+A product writes only through the ontology API. Each product concept, class, predicate, and shape is a versioned lake object. The current body is `objects/{kind}/{name}.yaml`. Each accepted write stores `versions/{kind}/{name}/{n}.yaml` and advances that object's pin in `manifest.yaml`. An object version pins the versions of the objects it cites. `extension.yaml` is the composed view of the current pins, with stable names. A product object may add concepts, subclasses, predicates, and shapes. It cannot redefine a foundation name. The generation manifest pins the foundation object versions and the product object versions used for that projection. Published OWL, SHACL, and ODRL keep stable IRIs. The full contract, with examples, is [ontology.md](ontology.md).
 
 The platform revision manifest lists solution ids and the contract ids that were written. `product.md` is the only product file that names a factory release and a platform revision.
 
@@ -162,7 +220,7 @@ documentation/projections/product/{productId}/current.json
 ```json
 {
   "corpus": "product",
-  "scope": "intake-recovery",
+  "scope": "{productId}",
   "generation": 42,
   "status": "ready_with_findings",
   "factoryRelease": "2026.12",

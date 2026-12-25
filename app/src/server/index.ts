@@ -7,6 +7,9 @@ import { loadSettings } from "./config.js";
 import { gatewayReady } from "./graph.js";
 import { openLake } from "./lake.js";
 import { createService } from "./service.js";
+import { startTelemetry } from "./telemetry.js";
+
+await startTelemetry();
 
 const settings = loadSettings();
 const lake = openLake(settings);

@@ -1,11 +1,14 @@
 import type { Coverage, Edge, Finding, LibraryDocument, ParsedDocument } from "../shared/model.js";
 import { parseKey } from "./identity.js";
 import type { Lake } from "./lake.js";
+import { composedParseExtras } from "./ontology.js";
 import { parseDocument, resolveToken } from "./parse.js";
 
 export type Pin = {
   factoryRelease: string;
   platformRevision: string;
+  clientId: string;
+  industryId: string;
   name: string;
 };
 
@@ -23,11 +26,24 @@ export async function loadDocuments(lake: Lake): Promise<ParsedDocument[]> {
     ...(await lake.listKeys("documentation/products/")),
   ];
   const documents: ParsedDocument[] = [];
+  const extras = new Map<string, { predicates: string[]; classes: Record<string, { subclassOf?: unknown }> }>();
   for (const key of keys) {
-    if (!parseKey(key)) continue;
+    const address = parseKey(key);
+    if (!address) continue;
     const object = await lake.get(key);
     if (!object) continue;
-    const parsed = parseDocument(key, object.body, object.versionId);
+    let extra = { predicates: [] as string[], classes: {} as Record<string, { subclassOf?: unknown }> };
+    if (address.corpus === "product") {
+      if (!extras.has(address.scope)) {
+        try {
+          extras.set(address.scope, await composedParseExtras(lake, address.scope));
+        } catch {
+          extras.set(address.scope, extra);
+        }
+      }
+      extra = extras.get(address.scope) || extra;
+    }
+    const parsed = parseDocument(key, object.body, object.versionId, extra.predicates, extra.classes);
     if (parsed) documents.push(parsed);
   }
   return documents;
@@ -41,6 +57,8 @@ export function productPin(documents: ParsedDocument[], productId: string): Pin 
   return {
     factoryRelease: String(product.envelope.factoryRelease || ""),
     platformRevision: String(product.envelope.platformRevision || ""),
+    clientId: String(product.envelope.clientId || ""),
+    industryId: String(product.envelope.industryId || ""),
     name: String(product.envelope.name || productId),
   };
 }
@@ -59,7 +77,7 @@ export function buildWeave(documents: ParsedDocument[], productId: string): Weav
   for (const doc of scoped) {
     findings.push(...doc.findings);
     for (const edge of doc.edges) {
-      const object = rewriteFoundation(edge.object, pin);
+      const object = rewriteFoundation(edge.object, pin, byId);
       const resolved = byId.has(object) || object.includes(".AC-") || /\.\d+$/.test(object.split(":").at(-1) || "");
       const next: Edge = {
         ...edge,
@@ -85,11 +103,13 @@ export function buildWeave(documents: ParsedDocument[], productId: string): Weav
   return { documents: scoped, byId, edges, findings, pin };
 }
 
-function rewriteFoundation(object: string, pin: Pin | null): string {
+function rewriteFoundation(object: string, pin: Pin | null, byId: Map<string, ParsedDocument>): string {
   if (!pin || !object.startsWith("doc:foundation:")) return object;
   const local = object.split(":").at(-1) || "";
-  if (local.startsWith("PLAT-")) return `doc:foundation:${pin.platformRevision}:${local}`;
-  return `doc:foundation:${pin.factoryRelease}:${local}`;
+  const factoryId = `doc:foundation:${pin.factoryRelease}:${local}`;
+  const platformId = `doc:foundation:${pin.platformRevision}:${local}`;
+  if (local.startsWith("PLAT-") || (!byId.has(factoryId) && byId.has(platformId))) return platformId;
+  return factoryId;
 }
 
 export function libraryFor(weave: Weave, productId: string): Record<string, LibraryDocument[]> {
@@ -100,7 +120,7 @@ export function libraryFor(weave: Weave, productId: string): Record<string, Libr
       key: doc.address.key,
       id: doc.id,
       localId: doc.address.localId,
-      type: doc.address.className,
+      type: String(doc.envelope.type || doc.address.className),
       name: String(doc.envelope.name || doc.address.localId),
       status: String(doc.envelope.status || "draft"),
       collection: doc.address.collection,
@@ -141,7 +161,7 @@ export function coverageOf(weave: Weave, productId: string): Coverage {
   const records = weave.documents.filter(
     (doc) => doc.address.corpus === "product" && doc.address.scope === productId,
   );
-  const satisfies = new Set(weave.edges.filter((edge) => edge.relation === "satisfies").map((edge) => edge.object));
+  const specifies = new Set(weave.edges.filter((edge) => edge.relation === "specifies").map((edge) => edge.object));
   const verifies = new Set(
     weave.edges
       .filter((edge) => edge.relation === "verifies")
@@ -150,23 +170,28 @@ export function coverageOf(weave: Weave, productId: string): Coverage {
   const conforms = new Set(weave.edges.filter((edge) => edge.relation === "conformsTo").map((edge) => edge.object));
   return {
     unmetRequirements: records
-      .filter((doc) => doc.address.className === "Requirement" && doc.envelope.status === "approved" && !satisfies.has(doc.id))
+      .filter((doc) => doc.address.className === "Requirement" && doc.envelope.status === "approved" && !specifies.has(doc.id))
       .map((doc) => doc.id),
     unverifiedRequirements: records
       .filter((doc) => doc.address.className === "Requirement" && doc.envelope.status === "approved" && !verifies.has(doc.id))
       .map((doc) => doc.id),
     unappliedDecisions: weave.documents
-      .filter((doc) => doc.address.className === "PlatformDecision" && !conforms.has(doc.id))
+      .filter((doc) => doc.address.className === "Decision" && doc.address.corpus === "foundation" && !conforms.has(doc.id))
       .map((doc) => doc.id),
     digestMismatches: weave.findings.filter((finding) => finding.code === "code.digest"),
   };
 }
 
-export function searchWeave(weave: Weave, query: string): { id: string; name: string; snippet: string }[] {
+export function searchWeave(
+  weave: Weave,
+  query: string,
+  options?: { stage?: string; collection?: string },
+): { id: string; name: string; snippet: string }[] {
   const needle = query.trim().toLowerCase();
   if (!needle) return [];
   return weave.documents
     .filter((doc) => `${doc.envelope.name || ""} ${doc.body} ${doc.id}`.toLowerCase().includes(needle))
+    .filter((doc) => !options?.collection || doc.address.collection === options.collection)
     .slice(0, 20)
     .map((doc) => ({
       id: doc.id,

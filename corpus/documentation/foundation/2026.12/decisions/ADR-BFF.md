@@ -1,11 +1,11 @@
 ---
 id: ADR-BFF
-type: PlatformDecision
+type: Decision
 name: Browser-facing backend
 status: approved
-schemaVersion: "1.0"
+schemaVersion: '1.0'
 dependsOn:
-  - ADR-DOMAIN-API
+- ADR-DOMAIN-API
 ---
 
 # Browser-facing backend

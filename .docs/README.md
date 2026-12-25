@@ -25,8 +25,9 @@ flowchart LR
 | Document | What it settles |
 | --- | --- |
 | [architecture.md](architecture.md) | Where the hub sits among the lake, the graph engine, and the cluster |
-| [design.md](design.md) | Document shape, two corpora, lifecycle, and the seam where a product decision binds to a platform decision |
+| [design.md](design.md) | Document shape, two corpora, lifecycle, the registry section, and the seam where a product decision binds to a platform decision |
 | [lake.md](lake.md) | Bucket, prefix, object anatomy, versions, and who may write |
+| [ontology.md](ontology.md) | Foundation ontology, product object versions, citations, composition, and generation pins |
 | [graph.md](graph.md) | How a published generation becomes records and a ClickHouse graph, and how readers walk it |
 | [application.md](application.md) | The product document service: callers, `/v1` contract, write rules, and graph alignment |
 | [knowledge-updates.md](knowledge-updates.md) | How findings become document edits, and what the service refuses to write |
