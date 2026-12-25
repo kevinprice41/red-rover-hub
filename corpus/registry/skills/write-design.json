@@ -1,12 +1,19 @@
 {
   "id": "write-design",
-  "version": "1",
+  "version": "2",
   "kind": "skill",
   "name": "Write product design",
   "description": "Write flows and component contracts linked to requirements and the design system.",
   "scope": "",
   "stage": "design",
-  "references": ["cite-generation@1", "query-registry@1", "understand-ontology@1", "extend-ontology@1"],
-  "enhances": ["factory.design"],
-  "text": "Read the ontology, the world policies that apply to this product, then the approved requirements, existing flows, components, and design-system components. Write a DesignFlow that specifies those requirements and uses components. Write a Component that extends a foundation component and realizes a specification when one exists. Name experience and states. Use declared predicates. When the product experience needs a term the foundation does not name, propose an additive product extension. Propose the documents. Do not write a graph edge."
+  "references": [
+    "cite-generation@1",
+    "query-registry@1",
+    "understand-ontology@1",
+    "extend-ontology@1"
+  ],
+  "enhances": [
+    "factory.design"
+  ],
+  "text": "Select the documents the task actually requires. Return documents with collection, name, body (Markdown with contract headings), and links (declared predicates mapped to arrays of document references). A flow specifies its requirements and uses existing or newly designed components. A component describes experience, states and acceptance examples. Preserve user feedback and cite source IDs. Return only authored proposals. Use needsInput when a material decision remains unresolved."
 }

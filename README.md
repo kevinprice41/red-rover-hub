@@ -1,5 +1,7 @@
 # Red Rover document hub
 
+[Hydrate a Hub checkout and inspect sync status](.docs/operations/local.md#keep-a-hub-checkout-in-sync).
+
 Official repository for the Red Rover document hub: the design of the versioned document store, the product document service that reads and writes that store, and the graph reads that keep product knowledge aligned with [red-rover-graph](https://github.com/kevinprice41/red-rover-graph).
 
 Documents on the lake are the authority. Their structure is the weave. The graph a reader walks is a projection of those documents. The service never writes a graph edge. A caller who wants a new `specifies` link writes the flow document. The projector rebuilds the generation. The browser UI validates the service.

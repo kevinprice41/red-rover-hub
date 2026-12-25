@@ -1,0 +1,13 @@
+{
+  "id": "design-user-workflows",
+  "version": "1",
+  "kind": "skill",
+  "name": "Design user workflows",
+  "description": "For each applicable acceptance criterion describe the actor, entry, system state, screen, available action, next state and recovery.",
+  "scope": "",
+  "stage": "design",
+  "enhances": [
+    "factory.design"
+  ],
+  "text": "For each applicable acceptance criterion describe the actor, entry, system state, screen, available action, next state and recovery. Preserve current behavior outside the requested change. Identify who owns data and permissions. When the design needs an unavailable system capability, specify the dependency or design a fallback."
+}

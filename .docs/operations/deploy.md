@@ -42,3 +42,9 @@ Gateway and projector URLs are cluster DNS in namespace `knowledge`: `semantic-g
 ## Rollback
 
 Rollback is a revert of the digest commit. Flux applies the previous image. Document versions already written to the lake stay in the lake.
+
+## Executable catalog promotion
+
+A push to `main` touching `corpus/registry/**` runs `promote-catalog.yaml`. Configure the Hub environment secret `HARNESS_DISPATCH_TOKEN` with Actions write access on the harness repository. The workflow dispatches harness promotion with the Hub commit. The harness promotion workflow supporting `hub_ref` must already be present on its default branch. An edit confined to a Markdown page leaves the harness release path idle. The deployed worker's `GET /catalog-receipt` supplies rollout evidence.
+
+The checkout ledger and renderer run in the authoring environment. Publishing a generated product page into a deployed lake uses the normal authorized Hub product write path. Foundation and installed revisions remain publisher-owned. The source checkout and live product lake have separate lifecycles.

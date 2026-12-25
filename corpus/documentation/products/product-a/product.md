@@ -6,6 +6,7 @@ schemaVersion: '1.0'
 factoryRelease: '2026.12'
 platformRevision: env-184
 clientId: CLI-01
+designSystem: DS-01
 provides:
 - FEAT-01
 industryId: IND-01

@@ -13,6 +13,10 @@ employs:
 - SKL-UNDERSTAND-WORLD
 - SKL-EXTEND-ONTOLOGY
 - SKL-WRITE-DESIGN
+- SKL-INTERPRET-DESIGN-BRIEF
+- SKL-DESIGN-USER-WORKFLOWS
+- SKL-DESIGN-COMPONENT
+- SKL-COMPOSE-FROM-DESIGN-SYSTEM
 permits:
 - TOL-QUERY-STAGE
 - TOL-SEARCH
@@ -25,7 +29,7 @@ permits:
 
 ## steps
 
-Read the design stage, the world policies, and the requirements, query the registry for components, then write flows and component contracts.
+Read the selected requirements and pinned client guidance. Consult linked evidence only for a specific unanswered question. Design the requested flow or component and propose its authored contract.
 
 ## employs
 
@@ -35,6 +39,10 @@ Read the design stage, the world policies, and the requirements, query the regis
 - SKL-UNDERSTAND-WORLD
 - SKL-EXTEND-ONTOLOGY
 - SKL-WRITE-DESIGN
+- SKL-INTERPRET-DESIGN-BRIEF
+- SKL-DESIGN-USER-WORKFLOWS
+- SKL-DESIGN-COMPONENT
+- SKL-COMPOSE-FROM-DESIGN-SYSTEM
 
 ## permits
 

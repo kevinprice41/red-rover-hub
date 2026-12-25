@@ -26,6 +26,10 @@ The card is the records-screen component FLOW-01 mounts. It extends the status p
 | expired | signed-in owner of an expired record | expiry message and no continue action |
 | denied | any caller who is not the owner | generic unavailable and no record fields |
 
+## catalog
+
+Design approved. Implementation availability unverified. Use the recorded state examples for review. Package, export and runnable example have not been supplied.
+
 ## extends
 
 - [PRIM-STATUS · Status](foundation:PRIM-STATUS)

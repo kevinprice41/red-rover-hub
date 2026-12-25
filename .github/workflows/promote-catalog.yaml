@@ -1,0 +1,18 @@
+name: Promote Hub executable catalog
+on:
+  push:
+    branches: [main]
+    paths: ['corpus/registry/**']
+permissions:
+  contents: read
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    environment: ${{ format('{0}-{1}', vars.CLIENT_ID, vars.ENVIRONMENT_ID) }}
+    steps:
+      - name: Request harness promotion for this catalog commit
+        env:
+          GH_TOKEN: ${{ secrets.HARNESS_DISPATCH_TOKEN }}
+          TARGET: ${{ github.repository_owner }}/red-rover-agent-harness
+          ENVIRONMENT: ${{ format('{0}-{1}', vars.CLIENT_ID, vars.ENVIRONMENT_ID) }}
+        run: gh workflow run promote.yaml --repo "$TARGET" --ref main -f "environment=$ENVIRONMENT" -f "hub_ref=$GITHUB_SHA"

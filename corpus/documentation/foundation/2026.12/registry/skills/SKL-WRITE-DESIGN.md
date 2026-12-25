@@ -5,6 +5,7 @@ name: Write product design
 status: approved
 schemaVersion: '1.0'
 harnessId: write-design
+version: '2'
 enhances:
 - AGT-DESIGN
 - WFL-DESIGN
@@ -19,7 +20,7 @@ references:
 
 ## instruction
 
-Read the ontology, the world policies that apply to this product, then the approved requirements, existing flows, component contracts, and design-system primitives. Write a DesignFlow that specifies those requirements and uses components. Write a Component that extends a primitive. Name experience and states. Use declared predicates. When the product experience needs a term the foundation does not name, propose an additive product extension.
+Select the documents the task actually requires. Return documents with collection, name, body (Markdown with contract headings), and links (declared predicates mapped to arrays of document references). A flow specifies its requirements and uses existing or newly designed components. A component describes experience, states and acceptance examples. Preserve user feedback and cite source IDs. Return only authored proposals. Use needsInput when a material decision remains unresolved.
 
 ## enhances
 

@@ -59,6 +59,7 @@ export const FOUNDATION_COLLECTIONS: Record<string, string> = {
 };
 
 export const PRODUCT_COLLECTIONS: Record<string, string> = {
+  "design-system": "DesignSystem",
   clients: "Client",
   industries: "Industry",
   policies: "Policy",

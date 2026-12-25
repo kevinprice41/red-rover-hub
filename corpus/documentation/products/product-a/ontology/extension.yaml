@@ -3,7 +3,8 @@ concepts:
   RecordOwner:
     definition: The caller who owns a product record
     stage: discovery
-    ontologyVersion: 1
+    note: self-check
+    ontologyVersion: 2
 classes:
   OwnedRequirement:
     ontologyVersion: 1

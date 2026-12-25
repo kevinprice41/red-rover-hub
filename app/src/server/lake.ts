@@ -1,4 +1,5 @@
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile, link, unlink } from "node:fs/promises";
+import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import {
   GetObjectCommand,
@@ -12,18 +13,23 @@ export type LakeObject = {
   key: string;
   body: string;
   versionId: string;
+  etag?: string;
   bucket: string;
 };
 
 export type Lake = {
   listKeys(prefix: string): Promise<string[]>;
   get(key: string, versionId?: string): Promise<LakeObject | null>;
-  put(key: string, body: string): Promise<string>;
+  put(key: string, body: string, expected?: string | null): Promise<string>;
   ping(): Promise<boolean>;
 };
 
+function hash(value: string) {
+  return createHash("sha256").update(value).digest("hex");
+}
+
 class FilesystemLake implements Lake {
-  constructor(private root: string) {}
+  constructor(private root: string, private snapshots: boolean) {}
 
   async listKeys(prefix: string): Promise<string[]> {
     const keys: string[] = [];
@@ -44,24 +50,47 @@ class FilesystemLake implements Lake {
         if (rel.startsWith(prefix)) keys.push(rel);
       }
     };
-    await walk(this.root);
+    await walk(path.join(this.root, prefix.endsWith("/") ? prefix : path.dirname(prefix)));
     return keys.sort();
   }
 
   async get(key: string, versionId?: string): Promise<LakeObject | null> {
+    const base = path.join(this.root, ".hydration", "blobs", hash(key));
+    if (versionId && versionId !== "local" && !/^sha256:[a-f0-9]{64}$/.test(versionId)) return null;
+    const pinned = versionId && versionId !== "local";
+    const file = pinned ? path.join(base, versionId.slice(7)) : path.join(this.root, key);
     try {
-      const body = await readFile(path.join(this.root, key), "utf8");
-      return { key, body, versionId: versionId || "local", bucket: "local" };
-    } catch {
-      return null;
+      const body = await readFile(file, "utf8");
+      const digest = hash(body);
+      if (this.snapshots && !pinned && !key.startsWith("documentation/projections/")) {
+        await mkdir(base, { recursive: true });
+        try {
+          await writeFile(path.join(base, digest), body, { flag: "wx" });
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        }
+      }
+      return { key, body, versionId: "sha256:" + digest, etag: digest, bucket: "local" };
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+      throw error;
     }
   }
 
-  async put(key: string, body: string): Promise<string> {
+  async put(key: string, body: string, expected?: string | null): Promise<string> {
     const full = path.join(this.root, key);
     await mkdir(path.dirname(full), { recursive: true });
-    await writeFile(full, body, "utf8");
-    return "local";
+    const current = await this.get(key);
+    if (expected !== undefined && (current?.etag ?? null) !== expected) throw new Error("Concurrent write to " + key);
+    if (current?.body === body) return current.versionId;
+    const tmp = path.join(path.dirname(full), ".hydration-" + randomUUID());
+    await writeFile(tmp, body);
+    if (expected === null) {
+      try { await link(tmp, full); } finally { await unlink(tmp); }
+    } else {
+      await rename(tmp, full);
+    }
+    return "sha256:" + hash(body);
   }
 
   async ping(): Promise<boolean> {
@@ -133,6 +162,7 @@ class S3Lake implements Lake {
         key,
         body,
         versionId: response.VersionId || "null",
+        etag: response.ETag,
         bucket: this.bucketFor(key),
       };
     } catch (error) {
@@ -142,12 +172,14 @@ class S3Lake implements Lake {
     }
   }
 
-  async put(key: string, body: string): Promise<string> {
+  async put(key: string, body: string, expected?: string | null): Promise<string> {
     const response = await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucketFor(key),
         Key: key,
         Body: body,
+        IfNoneMatch: expected === null ? "*" : undefined,
+        IfMatch: expected ?? undefined,
         ContentType: key.endsWith(".json") ? "application/json" : "text/markdown; charset=utf-8",
       }),
     );
@@ -164,8 +196,8 @@ class S3Lake implements Lake {
   }
 }
 
-export function openLake(settings = loadSettings()): Lake {
-  return usesS3(settings) ? new S3Lake(settings) : new FilesystemLake(settings.lakeRoot);
+export function openLake(settings = loadSettings(), snapshots = true): Lake {
+  return usesS3(settings) ? new S3Lake(settings) : new FilesystemLake(settings.lakeRoot, snapshots);
 }
 
 export async function readJson<T>(lake: Lake, key: string): Promise<T | null> {

@@ -34,7 +34,7 @@ import { readJson, type Lake } from "./lake.js";
 import { applyLink, parseDocument } from "./parse.js";
 import { collectionsFor, documentInStage, isStageId, STAGES, stageContract } from "../shared/stages.js";
 import { planUpdates } from "./updates.js";
-import { buildWeave, libraryFor, loadDocuments, productPin, searchWeave } from "./weave.js";
+import { buildWeave, clientDesignKey, libraryFor, loadDocuments, productPin, searchWeave } from "./weave.js";
 
 export function createService(settings: Settings, lake: Lake): Hono {
   const service = new Hono();
@@ -156,8 +156,16 @@ export function createService(settings: Settings, lake: Lake): Hono {
     if (address.corpus === "product") scoped(c.req.header("authorization"), address.scope);
     else caller(c.req.header("authorization"));
     const requestedVersion = c.req.query("versionId") || undefined;
-    const cited = requestedVersion ? undefined : await citedVersion(lake, key);
-    const object = await lake.get(key, requestedVersion || cited);
+    let sourceKey = key;
+    if (address.corpus === "product" && address.collection === "design-system") {
+      const productKey = `documentation/products/${address.scope}/product.md`;
+      const productObject = await lake.get(productKey);
+      const product = productObject && parseDocument(productKey, productObject.body);
+      if (!product || product.envelope.designSystem !== address.localId) return c.json({ error: "Unknown design-system pin" }, 404);
+      sourceKey = clientDesignKey(product);
+    }
+    const cited = requestedVersion ? undefined : await citedVersion(lake, key, sourceKey);
+    const object = await lake.get(sourceKey, requestedVersion || cited);
     if (!object) return c.json({ error: "not found" }, 404);
     const extra = address.corpus === "product" ? await composedParseExtras(lake, address.scope) : { predicates: [], classes: {} };
     const parsed = parseDocument(key, object.body, object.versionId, extra.predicates, extra.classes);
@@ -168,7 +176,7 @@ export function createService(settings: Settings, lake: Lake): Hono {
       : null;
     return c.json({
       document: parsed,
-      writable: address.corpus === "product",
+      writable: address.corpus === "product" && address.collection !== "design-system",
       cited: Boolean(cited) && !requestedVersion,
       graph,
     });
@@ -188,6 +196,7 @@ export function createService(settings: Settings, lake: Lake): Hono {
     }
     const address = parseKey(key);
     if (!address) return c.json({ error: "not a hub document" }, 400);
+    if (address.collection === "design-system") return c.json({ error: "Edit the client-owned design system" }, 403);
     scoped(c.req.header("authorization"), address.scope);
     let raw = body.raw;
     if (!raw) {
@@ -425,7 +434,7 @@ export function createService(settings: Settings, lake: Lake): Hono {
   return service;
 }
 
-async function citedVersion(lake: Lake, key: string): Promise<string | undefined> {
+async function citedVersion(lake: Lake, key: string, sourceKey = key): Promise<string | undefined> {
   const address = parseKey(key);
   if (!address || address.corpus !== "product") return undefined;
   const pointer = await readJson<{ generation?: number }>(lake, `documentation/projections/product/${address.scope}/current.json`);
@@ -434,5 +443,5 @@ async function citedVersion(lake: Lake, key: string): Promise<string | undefined
     lake,
     `documentation/projections/product/${address.scope}/${pointer.generation}/manifest.json`,
   );
-  return manifest?.sources?.find((item) => item.key === key)?.versionId;
+  return manifest?.sources?.find((item) => item.key === sourceKey)?.versionId;
 }

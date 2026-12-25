@@ -101,6 +101,7 @@ documentation/products/{productId}/ontology/
 | `manifest.yaml` | Current object pins |
 | `objects/{kind}/{name}.yaml` | Current body of one product object |
 | `versions/{kind}/{name}/{n}.yaml` | Immutable snapshot of that object version |
+| `reference/{kind}/{name}.md` | Human-readable rendering of the accepted object and its citations |
 | `extension.yaml` | Composed view of the current pins, with stable names |
 
 `{kind}` is `concepts`, `classes`, `predicates`, or `shapes`.
@@ -234,12 +235,12 @@ On an accepted write the hub:
 1. Refuses a foundation key and a reserved foundation name.
 2. Pins missing citation versions from the current product and foundation pins.
 3. Leaves an unchanged object at its current version.
-4. Increments a changed object and writes `objects/{kind}/{name}.yaml` plus `versions/{kind}/{name}/{n}.yaml`.
-5. Advances `manifest.yaml`.
-6. Rewrites `extension.yaml` as the composed view.
+4. Validates the candidate composition and stores each changed immutable version snapshot.
+5. Conditionally advances `manifest.yaml` from the observed head.
+6. Refreshes current bodies, readable reference pages and the composed `extension.yaml`.
 7. Asks the projector to publish a generation.
 
-`GET /v1/products/:id/ontology` returns the current pins, the object bodies, the composed extension, and the foundation payload.
+`GET /v1/products/:id/ontology` returns the current pins, object bodies, rendered Markdown in `references[kind][id]`, the composed extension, and the foundation payload.
 
 ## 8. Generation pins
 

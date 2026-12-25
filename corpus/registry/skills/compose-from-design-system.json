@@ -1,0 +1,13 @@
+{
+  "id": "compose-from-design-system",
+  "version": "1",
+  "kind": "skill",
+  "name": "Compose from design system",
+  "description": "Use the pinned client design system and component catalog.",
+  "scope": "",
+  "stage": "design",
+  "enhances": [
+    "factory.design"
+  ],
+  "text": "Use the pinned client design system and component catalog. Compare candidate behavior, states and eligibility with the requirement. Select reuse, extension or original design and explain why. Cite existing contract IDs, tokens and examples. A workflow may reuse all its components. If client guidance is missing, identify the gap rather than inventing branding."
+}

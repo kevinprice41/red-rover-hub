@@ -441,7 +441,7 @@ export async function requestProjection(settings: Settings, productId: string) {
   if (!settings.projectorUrl) {
     return { requested: false, reason: "PROJECTOR_URL is unset. The lake write is stored. Projection waits for the change feed." };
   }
-  const response = await fetch(`${settings.projectorUrl}/project`, { method: "POST" });
+  const response = await fetch(`${settings.projectorUrl}/project?productId=${encodeURIComponent(productId)}`, { method: "POST" });
   const body = await response.json().catch(() => ({}));
   return { requested: response.ok, productId, status: response.status, body };
 }

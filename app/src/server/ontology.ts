@@ -377,7 +377,7 @@ export async function readProductExtension(lake: Lake, productId: string): Promi
   const { manifest, objects } = await readProductObjects(lake, productId);
   const hasObjects = OBJECT_KINDS.some((kind) => Object.keys(manifest.objects[kind] || {}).length);
   const extension = hasObjects ? composeExtension(objects) : parseExtension((await lake.get(extensionKey(productId)))?.body);
-  validateExtension(extension);
+  validateExtension(extension, (await loadScopeOntologies(lake, productId)).composed);
   return extension;
 }
 
@@ -471,11 +471,26 @@ function extensionToObjects(
   return objects;
 }
 
-async function writeObjectVersion(lake: Lake, productId: string, kind: ObjectKind, name: string, body: OntologyObject) {
-  const yaml = YAML.stringify(body);
-  await lake.put(productObjectVersionKey(productId, kind, name, body.ontologyVersion), yaml);
-  await lake.put(productObjectKey(productId, kind, name), yaml);
+export function ontologyReference(body: OntologyObject): string {
+  const heading = "# " + body.id;
+  const lines = [heading, "", String(body.definition || body.description || ""), "",
+    "Layer: " + body.layer, "Kind: " + body.kind, "Version: " + body.ontologyVersion];
+  for (const field of ["subclassOf", "domain", "range", "targetClass"]) {
+    if (!body[field]) continue;
+    lines.push("", "## " + field, "");
+    for (const ref of asRefs(body[field])) {
+      lines.push("- " + ref.id + (ref.ontologyVersion ? "@" + ref.ontologyVersion : "") + (ref.layer ? " (" + ref.layer + ")" : ""));
+    }
+  }
+  return lines.join("\n") + "\n";
 }
+
+async function putChanged(lake: Lake, key: string, body: string) {
+  const previous = await lake.get(key);
+  if (previous?.body !== body) await lake.put(key, body, previous?.etag ?? null);
+}
+
+const productWrites = new Map<string, Promise<unknown>>();
 
 export async function writeProductObjects(
   lake: Lake,
@@ -484,6 +499,19 @@ export async function writeProductObjects(
   factoryRelease?: string,
   replace = false,
 ) {
+  const prior = productWrites.get(productId) ?? Promise.resolve();
+  const job = prior.catch(() => {}).then(() => commitProductObjects(lake, productId, incoming, factoryRelease, replace));
+  productWrites.set(productId, job);
+  try { return await job; } finally {
+    if (productWrites.get(productId) === job) productWrites.delete(productId);
+  }
+}
+
+async function commitProductObjects(
+  lake: Lake, productId: string, incoming: Partial<Record<ObjectKind, Record<string, Record<string, unknown>>>>,
+  factoryRelease: string | undefined, replace: boolean,
+) {
+  const head = await lake.get(ontologyManifestKey(productId));
   const manifest = await readProductManifest(lake, productId);
   const foundation = await readFoundationObjects(lake, factoryRelease || manifest.factoryRelease || "2026.12");
   const current = await readProductObjects(lake, productId);
@@ -545,31 +573,36 @@ export async function writeProductObjects(
     }
   }
 
+  const candidate = replace ? { concepts: {}, classes: {}, predicates: {}, shapes: {} } as typeof current.objects : current.objects;
   for (const item of pending) {
     const version = previewPins[item.kind][item.name];
     const body = pinBody(item.kind, item.name, item.spec, version, previewPins);
-    if (item.previous && objectBodyEqual(item.previous, body) && Number(item.previous.ontologyVersion || 1) === version) {
-      nextPins[item.kind][item.name] = version;
-      continue;
-    }
-    await writeObjectVersion(lake, productId, item.kind, item.name, body);
+    candidate[item.kind][item.name] = body;
     nextPins[item.kind][item.name] = version;
-    written.push({ kind: item.kind, id: item.name, ontologyVersion: version });
+    if (!item.previous || !objectBodyEqual(item.previous, body)) {
+      written.push({ kind: item.kind, id: item.name, ontologyVersion: version });
+    }
   }
-
-  await lake.put(
-    ontologyManifestKey(productId),
-    YAML.stringify({
-      productId,
-      factoryRelease: factoryRelease || manifest.factoryRelease || "2026.12",
-      schemaVersion: "1.0",
-      objects: nextPins,
-    }),
-  );
-  const composed = composeExtension((await readProductObjects(lake, productId)).objects);
+  const composed = composeExtension(candidate);
   const scopes = await loadScopeOntologies(lake, productId);
   validateExtension(composed, scopes.composed);
-  await lake.put(extensionKey(productId), YAML.stringify(composed));
+  for (const { kind, id, ontologyVersion } of written) {
+    const key = productObjectVersionKey(productId, kind, id, ontologyVersion);
+    const raw = YAML.stringify(candidate[kind][id]);
+    const previous = await lake.get(key);
+    if (!previous) await lake.put(key, raw, null);
+    else if (!objectBodyEqual(YAML.parse(previous.body), candidate[kind][id])) throw new Error("Conflicting ontology snapshot " + key);
+  }
+  const rawManifest = YAML.stringify({
+    productId, factoryRelease: factoryRelease || manifest.factoryRelease || "2026.12", schemaVersion: "1.0", objects: nextPins,
+  });
+  if (head?.body !== rawManifest) await lake.put(ontologyManifestKey(productId), rawManifest, head?.etag ?? null);
+  for (const { kind, name } of pending) {
+    const body = candidate[kind][name];
+    await putChanged(lake, productObjectKey(productId, kind, name), YAML.stringify(body));
+    await putChanged(lake, `documentation/products/${productId}/ontology/reference/${kind}/${name}.md`, ontologyReference(body));
+  }
+  await putChanged(lake, extensionKey(productId), YAML.stringify(composed));
   return {
     productId,
     key: ontologyManifestKey(productId),
@@ -605,6 +638,9 @@ export async function productOntologyPayload(lake: Lake, productId: string, rele
     industryId: scopes.pins.industryId,
     objects: manifest.objects,
     objectBodies: objects,
+    references: Object.fromEntries(OBJECT_KINDS.map(kind => [kind, Object.fromEntries(
+      Object.entries(objects[kind]).map(([id, body]) => [id, ontologyReference(body)])
+    )])),
     foundation,
     extension,
     productExtension,

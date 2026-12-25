@@ -56,4 +56,4 @@ Manifest findings come from the file, the path, and the indexes. Derived finding
 - Copying a derived finding into a link section
 - Rewriting a factory release to mention a product id
 
-The lake remains sufficient. A rebuild from `foundation/` and `products/` reproduces the graph the service reads.
+A rebuild reads foundation, products and the client and industry ontology packages selected by product pins. For registry-page generation, author-owned fields, worker receipts and the sync table, see [local hydration](operations/local.md#keep-a-hub-checkout-in-sync).

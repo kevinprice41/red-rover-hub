@@ -1,21 +1,62 @@
 {
   "id": "factory.design",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "kind": "agent",
   "name": "Product design",
   "description": "Write design flows and components from the world policies, the requirements, the design system, and the user experiences already in the product.",
   "scope": "",
   "stage": "design",
   "collections": {
-    "read": ["product", "clients", "industries", "policies", "organizations", "groups", "users", "roles", "permissions", "features", "objectives", "journeys", "interactions", "preferences", "outcomes", "requirements", "product-design", "components", "registry/components"],
-    "write": ["product-design", "components"]
+    "read": [
+      "product",
+      "clients",
+      "industries",
+      "policies",
+      "organizations",
+      "groups",
+      "users",
+      "roles",
+      "permissions",
+      "features",
+      "objectives",
+      "journeys",
+      "interactions",
+      "preferences",
+      "outcomes",
+      "requirements",
+      "product-design",
+      "components",
+      "registry/components",
+      "discovery",
+      "evidence",
+      "design-system"
+    ],
+    "write": [
+      "product-design",
+      "components"
+    ]
   },
   "writes": [
-    {"collection": "product-design", "type": "DesignFlow", "prefix": "FLOW"},
-    {"collection": "components", "type": "Component", "prefix": "CMP"}
+    {
+      "collection": "product-design",
+      "type": "DesignFlow",
+      "prefix": "FLOW"
+    },
+    {
+      "collection": "components",
+      "type": "Component",
+      "prefix": "CMP"
+    }
   ],
-  "match": ["design", "flow", "experience", "component"],
-  "foundation": ["design-system"],
+  "match": [
+    "design",
+    "flow",
+    "experience",
+    "component"
+  ],
+  "foundation": [
+    "design-system"
+  ],
   "tools": [
     "get_document@1",
     "get_context@1",
@@ -28,7 +69,55 @@
     "ontology.propose@1",
     "document.propose@1"
   ],
-  "skills": ["cite-generation@1", "query-registry@1", "understand-ontology@1", "understand-world@1", "extend-ontology@1", "write-design@1"],
+  "skills": [
+    "cite-generation@1",
+    "query-registry@1",
+    "understand-ontology@1",
+    "understand-world@1",
+    "extend-ontology@1",
+    "write-design@2",
+    "interpret-design-brief@1",
+    "design-user-workflows@1",
+    "design-component@1",
+    "compose-from-design-system@1"
+  ],
   "modelAlias": "reasoning",
-  "outputSchema": {"documents": "array", "citations": "array"}
+  "outputSchema": {
+    "documents": "array of {collection, name, body, links}; links use local IDs, foundation:ID, or $draft1, $draft2 for other proposals in order",
+    "citations": "array of read document IDs",
+    "readDocuments": "Optional intermediate response: return only {question, readDocuments: [exact availableReads IDs]} for additional design context. Read matching component contracts before choosing reuse. Request linked evidence only for an unanswered question."
+  },
+  "documentContext": {
+    "requiredType": "Requirement",
+    "selectionInput": "requirementIds",
+    "automaticTypes": [
+      "DesignSystem"
+    ],
+    "relatedCollections": [
+      "components",
+      "registry/components",
+      "product-design",
+      "design-system",
+      "policies"
+    ],
+    "linkedCollections": [
+      "discovery",
+      "evidence"
+    ],
+    "linkPredicates": [
+      "derivedFrom",
+      "informedBy",
+      "references",
+      "supportedBy"
+    ]
+  },
+  "authoredDocuments": true,
+  "documentPredicates": [
+    "specifies",
+    "uses",
+    "extends",
+    "realizes",
+    "references",
+    "supersedes"
+  ]
 }

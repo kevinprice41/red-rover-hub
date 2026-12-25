@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "concurrently -n server,web -c cyan,magenta \"tsx watch --clear-screen=false src/server/index.ts\" \"vite\"",
+    "hydrate": "tsx src/server/hydration.ts",
+    "dev": "concurrently -n sync,server,web -c green,cyan,magenta \"npm run hydrate -- --watch\" \"tsx watch --clear-screen=false src/server/index.ts\" \"vite\"",
     "start": "node dist/server/index.js",
     "build": "vite build && tsc -p tsconfig.server.json",
     "check": "tsx src/server/self-check.ts",

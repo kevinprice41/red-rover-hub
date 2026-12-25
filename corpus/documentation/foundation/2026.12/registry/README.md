@@ -21,3 +21,7 @@ The [discovery workflow](workflows/WFL-DISCOVERY.md) uses these skills with the 
 - [Frame opportunity](skills/SKL-FRAME-OPPORTUNITY.md)
 - [Plan discovery research](skills/SKL-PLAN-DISCOVERY-RESEARCH.md)
 - [Plan product requirements](skills/SKL-PLAN-PRODUCT-REQUIREMENTS.md)
+
+## Product design
+
+The [design agent](agents/AGT-DESIGN.md) uses the [design workflow](workflows/WFL-DESIGN.md) and the skills for interpreting the brief, designing workflows and components, and consulting the client design system.

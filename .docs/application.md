@@ -82,7 +82,7 @@ sequenceDiagram
   Caller->>Service: PUT FLOW-01 with specifies REQ-01
   Service->>Service: Reject foundation keys, projection keys, and foreign prefixes
   Service->>Lake: Put new object version
-  Service->>Projector: POST /project
+  Service->>Projector: POST /project?productId={id}
   Projector->>Lake: Read documents, write generation, move pointer
   Caller->>Service: GET coverage
   Service->>Gateway: coverage

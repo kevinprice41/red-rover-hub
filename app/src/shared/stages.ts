@@ -17,7 +17,7 @@ export const STAGES = {
     agent: "AGT-DESIGN",
     harnessId: "factory.design",
     workflow: "WFL-DESIGN",
-    reads: ["product", "clients", "industries", "policies", "organizations", "groups", "users", "roles", "permissions", "features", "objectives", "journeys", "interactions", "preferences", "outcomes", "requirements", "product-design", "components", "registry/components"],
+    reads: ["product", "clients", "industries", "policies", "organizations", "groups", "users", "roles", "permissions", "features", "objectives", "journeys", "interactions", "preferences", "outcomes", "requirements", "discovery", "evidence", "design-system", "product-design", "components", "registry/components"],
     writes: ["product-design", "components"],
     foundation: ["design-system"],
     registryKinds: ["agent", "skill", "tool", "component"],

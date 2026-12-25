@@ -46,7 +46,22 @@ export async function loadDocuments(lake: Lake): Promise<ParsedDocument[]> {
     const parsed = parseDocument(key, object.body, object.versionId, extra.predicates, extra.classes);
     if (parsed) documents.push(parsed);
   }
+  for (const product of documents.filter(doc => doc.address.collection === "product" && doc.envelope.designSystem)) {
+    const source = clientDesignKey(product);
+    const object = await lake.get(source);
+    if (!object) continue;
+    const alias = `documentation/products/${product.address.scope}/design-system/${product.envelope.designSystem}.md`;
+    const parsed = parseDocument(alias, object.body, object.versionId);
+    if (parsed) documents.push(parsed);
+  }
   return documents;
+}
+
+export function clientDesignKey(product: ParsedDocument): string {
+  const client = String(product.envelope.clientId || "");
+  const system = String(product.envelope.designSystem || "");
+  if (![client, system].every(value => /^[A-Za-z0-9_-]+$/.test(value))) throw new Error("Invalid client design-system pin");
+  return `documentation/clients/${client}/design-system/${system}.md`;
 }
 
 export function productPin(documents: ParsedDocument[], productId: string): Pin | null {

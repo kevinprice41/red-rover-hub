@@ -55,6 +55,9 @@ assert(productB.byId.has("doc:product:product-b:REQ-02"), "product-b requirement
 assert(productB.byId.has("doc:product:product-b:CMP-02"), "product-b registry component present");
 assert(productB.byId.has("doc:product:product-b:SCR-02"), "product-b registry script present");
 
+assert(weave.byId.get("doc:product:product-a:DS-01")?.raw.includes("color.action.primary"), "client design system is readable");
+assert(!productB.documents.some(doc => doc.envelope.type === "DesignSystem"), "client pins isolate design guidance");
+
 const updates = planUpdates(weave, "product-a", coverage, weave.findings);
 assert(Array.isArray(updates), "update plan");
 
@@ -116,6 +119,12 @@ assert(
   (discovery.body.documents as { localId: string }[]).some((item) => item.localId === "USR-01"),
   "discovery stage includes world user",
 );
+
+const guideKey = "documentation/products/product-a/design-system/DS-01.md";
+const guide = await call("/v1/documents?key=" + guideKey);
+assert(guide.status === 200 && guide.body.writable === false, "client design system resolves read-only through product A");
+const foreignGuide = await call("/v1/documents?key=" + guideKey.replace("product-a", "product-b"));
+assert(foreignGuide.status === 404, "another product cannot read the client design system");
 
 const stageWrite = await call("/v1/documents", {
   method: "PUT",

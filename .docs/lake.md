@@ -237,7 +237,7 @@ documentation/projections/product/{productId}/current.json
 
 ## 6. Change feed
 
-Object-created and object-removed events on `documentation/foundation/` and `documentation/products/` enter one queue. Events under `documentation/projections/` are ignored.
+Object-created and object-removed events on foundation and product documents and the shared client and industry ontology prefixes enter one queue. Events under `documentation/projections/` are ignored.
 
 ```mermaid
 flowchart TD
@@ -254,7 +254,7 @@ flowchart TD
   gate -->|no| keep["Leave the pointer on the previous generation"]
 ```
 
-The service write is an object-created event. Locally, with no queue, the service posts `/project` on the projector when `PROJECTOR_URL` is set.
+The service write is an object-created event. Locally, with no queue, the service posts `/project?productId={id}` on the projector when `PROJECTOR_URL` is set.
 
 ## 7. Recovery
 

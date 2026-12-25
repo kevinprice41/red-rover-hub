@@ -1,0 +1,9 @@
+[
+  {
+    "ref": "compare_inventory@1.1.0",
+    "kind": "script",
+    "product": "product-b",
+    "localId": "SCR-02",
+    "adoptHash": "sha256:8c0c5015d9b8f0b173d35b7413fd9acb05932702a05274232890cc11b3cd3b91"
+  }
+]

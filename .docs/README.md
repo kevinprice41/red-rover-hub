@@ -1,5 +1,7 @@
 # Document hub
 
+[Hydrate a Hub checkout and inspect sync status](operations/local.md#keep-a-hub-checkout-in-sync).
+
 The document hub is how a Red Rover environment keeps product knowledge and the opinionated platform knowledge that ships with every client. Both live as the same kind of document on the data lake. The links are written into the documents. The [semantic knowledge engine](https://github.com/kevinprice41/red-rover-graph) projects those documents into records, a typed graph, and a search index.
 
 The product document service in this repository is the application interface on that store. Agents and other cluster callers open documents at the version a generation cited, walk the graph through the semantic gateway, and turn coverage gaps into document edits. The browser UI validates that service.

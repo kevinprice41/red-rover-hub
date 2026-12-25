@@ -13,6 +13,10 @@ employs:
 - SKL-UNDERSTAND-WORLD
 - SKL-EXTEND-ONTOLOGY
 - SKL-WRITE-DESIGN
+- SKL-INTERPRET-DESIGN-BRIEF
+- SKL-DESIGN-USER-WORKFLOWS
+- SKL-DESIGN-COMPONENT
+- SKL-COMPOSE-FROM-DESIGN-SYSTEM
 permits:
 - TOL-GET-DOCUMENT
 - TOL-GET-CONTEXT
@@ -31,7 +35,7 @@ maySelect:
 
 ## job
 
-Write design flows and component contracts from the world policies, the requirements, the design system, and the user experiences already in the product.
+Read the selected requirements and pinned client guidance. Consult linked evidence only for a specific unanswered question. Design the requested flow or component and propose its authored contract.
 
 ## tools
 
@@ -49,6 +53,10 @@ DesignFlow and Component documents linked to the requirements. Flows satisfy req
 - SKL-UNDERSTAND-WORLD
 - SKL-EXTEND-ONTOLOGY
 - SKL-WRITE-DESIGN
+- SKL-INTERPRET-DESIGN-BRIEF
+- SKL-DESIGN-USER-WORKFLOWS
+- SKL-DESIGN-COMPONENT
+- SKL-COMPOSE-FROM-DESIGN-SYSTEM
 
 ## permits
 
