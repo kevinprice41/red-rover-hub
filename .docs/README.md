@@ -1,49 +1,37 @@
-# Document hub
+# Document hub documentation
 
-[Hydrate a Hub checkout and inspect sync status](operations/local.md#keep-a-hub-checkout-in-sync).
+Current-state documentation for this repository. Pages are taken from application source, the seed corpus, deploy manifests, workflows, and scripts.
 
-The document hub is how a Red Rover environment keeps product knowledge and the opinionated platform knowledge that ships with every client. Both live as the same kind of document on the data lake. The links are written into the documents. The [semantic knowledge engine](https://github.com/kevinprice41/red-rover-graph) projects those documents into records, a typed graph, and a search index.
-
-The product document service in this repository is the application interface on that store. Agents and other cluster callers open documents at the version a generation cited, walk the graph through the semantic gateway, and turn coverage gaps into document edits. The browser UI validates that service.
-
-![Document hub layers](visuals/layers.svg)
-
-```mermaid
-flowchart LR
-  callers["Agents and cluster callers"] --> service["Product document service"]
-  service --> lake["Versioned documents"]
-  lake --> projector["Projector"]
-  projector --> records["Records"]
-  projector --> edges["Typed edges"]
-  projector --> search["Chunks"]
-  service --> gateway["Semantic gateway"]
-  gateway --> records
-  gateway --> edges
-  gateway --> lake
-```
-
-## Read in this order
-
-| Document | What it settles |
+| If you need to… | Open |
 | --- | --- |
-| [architecture.md](architecture.md) | Where the hub sits among the lake, the graph engine, and the cluster |
-| [design.md](design.md) | Document shape, two corpora, lifecycle, the registry section, and the seam where a product decision binds to a platform decision |
-| [lake.md](lake.md) | Bucket, prefix, object anatomy, versions, and who may write |
-| [ontology.md](ontology.md) | Foundation ontology, product object versions, citations, composition, and generation pins |
-| [graph.md](graph.md) | How a published generation becomes records and a ClickHouse graph, and how readers walk it |
-| [application.md](application.md) | The product document service: callers, `/v1` contract, write rules, and graph alignment |
-| [knowledge-updates.md](knowledge-updates.md) | How findings become document edits, and what the service refuses to write |
-| [operations/local.md](operations/local.md) | Run the service and the validator against the seed corpus |
-| [operations/deploy.md](operations/deploy.md) | Image, GitHub Actions, and EKS promotion |
+| Understand the current hub | [Implementation](implementation/README.md) |
+| See how the pieces fit | [Architecture](implementation/architecture.md) |
+| See every file in the tree | [Layout](implementation/layout.md) |
+| Look up a setting | [Config](implementation/config.md) |
+| Read the HTTP contract | [HTTP](implementation/http.md) |
+| See bearer tokens and product scope | [Auth](implementation/auth.md) |
+| See the document lake | [Lake](implementation/lake.md) |
+| See path grammar and hub ids | [Identity](implementation/identity.md) |
+| See document parse | [Documents](implementation/documents.md) |
+| See weave, coverage, and draft search | [Weave](implementation/weave.md) |
+| See ontology load and product writes | [Ontology](implementation/ontology.md) |
+| See gateway tools and draft fallback | [Graph](implementation/graph.md) |
+| See coverage items turned into edits | [Updates](implementation/updates.md) |
+| See checkout hydration | [Hydration](implementation/hydration.md) |
+| See the validator UI | [UI](implementation/ui.md) |
+| See SDLC stage contracts | [Stages](implementation/stages.md) |
+| See the seed lake | [Corpus](implementation/corpus.md) |
+| See the executable catalog | [Registry](implementation/registry.md) |
+| Look up record shapes | [Data](implementation/data.md) |
+| See read, write, and promotion flows | [Flows](implementation/flows.md) |
+| Run the service locally | [Local](implementation/local.md) |
+| Build, promote, or inspect cluster profiles | [Deploy](implementation/deploy.md) |
+| See health and OTLP | [Observability](implementation/observability.md) |
+| See what the checks cover | [Tests](implementation/tests.md) |
 
-The factory story this model follows is the Red Rover design narrative: discovery, product design, software architecture, development, release, and the knowledge graph that joins them. The store it sits on is the tenant document store in `red-rover-platform`.
+## Layout
 
-## Authority
-
-| Store | Holds | Written by |
-| --- | --- | --- |
-| Document lake | Hub files, generations, `current.json` | Platform publisher, platform install, product document service, projection worker |
-| ClickHouse `loom` | Records, asserted edges, prose chunks | Projector in `red-rover-graph` |
-| ClickHouse `knowledge` | Derived findings and observations | Semantic runtime in `red-rover-graph` |
-
-An asserted edge exists because a hub document says so. A derived finding exists because the runtime inferred or reconciled it. The service returns both and keeps them distinguishable.
+```text
+.docs/
+  implementation/     current state of the repository
+```
