@@ -82,4 +82,4 @@ Those four checks run before `authorizeProduct`. An unauthenticated caller with 
 
 ## Cluster shape in this repository
 
-Deployment `document-hub` in namespace `apps`, one replica, Service port 8080 to container 4177, internal ALB Ingress, ServiceAccount `document-hub`. Image `red-rover/document-hub:pin-at-release` until promotion pins a digest.
+Deployment `document-hub` in namespace `foundations`, one replica, Service port 8080 to container 4177, internal ALB Ingress, ServiceAccount `document-hub`. Image `red-rover/document-hub:pin-at-release` until promotion pins a digest.

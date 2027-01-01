@@ -1,6 +1,6 @@
 # Deploy
 
-This repository owns the image and Kubernetes manifests. Cluster GitOps lives in `red-rover-gitops`. The current GitOps tree has no `document-hub` Deployment. Harness manifests still set `DOCUMENT_HUB_URL` to `http://document-hub.apps.svc:4177`.
+This repository owns the image and Kubernetes manifests. Cluster GitOps lives in `red-rover-gitops`. The current GitOps tree has no `document-hub` Deployment. Harness manifests still set `DOCUMENT_HUB_URL` to `http://document-hub.foundations.svc:4177`.
 
 ## Image
 
@@ -15,7 +15,7 @@ This repository owns the image and Kubernetes manifests. Cluster GitOps lives in
 
 ## Base manifests
 
-Namespace `apps`.
+Namespace `foundations`.
 
 | Object | Current values |
 | --- | --- |
@@ -25,13 +25,13 @@ Namespace `apps`.
 | Service | port 8080, targetPort `http` 4177 |
 | Ingress | class `alb-internal`, host `hub.internal.example.invalid`, HTTPS 443, path `/` |
 
-Deployment env: `PORT`, bucket keys from the ConfigMap, `GATEWAY_URL=http://semantic-gateway.knowledge.svc:8080`, `PROJECTOR_URL=http://projector.knowledge.svc:8080`, `ENVIRONMENT_ID` from the ConfigMap, `REQUIRE_AUTH=true`. No `ISSUER_URL`. No OTLP env.
+Deployment env: `PORT`, bucket keys from the ConfigMap, `GATEWAY_URL=http://semantic-gateway.foundations.svc:8080`, `PROJECTOR_URL=http://projector.foundations.svc:8080`, `ENVIRONMENT_ID` from the ConfigMap, `REQUIRE_AUTH=true`. No `ISSUER_URL`. No OTLP env.
 
 Probes: readiness `/readyz`, liveness `/healthz`, both on port `http`. Resources request 100m CPU and 256Mi memory. Root filesystem is read-only. `/tmp` is an emptyDir. Pod labels include `red-rover.io/aws-api: s3`.
 
 ## Overlay acme-primary
 
-Sets namespace `apps`, ConfigMap `environmentId: acme-primary` with the same bucket placeholders, image `000000000000.dkr.ecr.us-east-1.amazonaws.com/red-rover/acme/primary/app` digest `sha256:pin-at-release`, Ingress host `hub.internal.acme-primary.example`.
+Sets namespace `foundations`, ConfigMap `environmentId: acme-primary` with the same bucket placeholders, image `000000000000.dkr.ecr.us-east-1.amazonaws.com/red-rover/acme/primary/app` digest `sha256:pin-at-release`, Ingress host `hub.internal.acme-primary.example`.
 
 ## CI
 

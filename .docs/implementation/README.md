@@ -42,7 +42,7 @@ Cluster GitOps lives in `red-rover-gitops`. The projector, semantic runtime, and
 | `app/src/web/` | Validator UI |
 | `app/src/shared/` | Predicates, collections, stage contracts, record types |
 | `corpus/` | Seed lake and executable registry. Default `LAKE_ROOT` |
-| `deploy/` | Image and Kubernetes manifests for namespace `apps` |
+| `deploy/` | Image and Kubernetes manifests for namespace `foundations` |
 | `.github/workflows/` | CI, EKS promotion, catalog dispatch to the harness |
 | `scripts/` | Manifest parse, GitOps pin, local graph runner |
 
@@ -103,7 +103,7 @@ Current working tree:
 - `corpus/documentation/projections/` is gitignored. The local checkout currently has foundation `2026.12`, platform `env-184`, `store-pickup`, and `intake-recovery` projections at generation 4. It has no `product-a` or `product-b` pointers, so cited-generation reads for the seed products stay inactive until a projector writes them.
 - `npm run check` writes product-a ontology object `RecordOwner`. The seed currently stores version 2 with `note: self-check`.
 - Deploy ConfigMaps still use `REPLACE_WITH_*` bucket placeholders.
-- Hub Service port is `8080` targeting container `4177`. GitOps harness sets `DOCUMENT_HUB_URL` to `http://document-hub.apps.svc:4177`. GitOps currently has no `document-hub` Deployment.
+- Hub Service port is `8080` targeting container `4177`. GitOps harness sets `DOCUMENT_HUB_URL` to `http://document-hub.foundations.svc:4177`. GitOps currently has no `document-hub` Deployment.
 - Promote writes `environments/<client>-<environment>/products/document-hub`. The review GitOps products kustomization currently has `resources: []`.
 - `requestProjection` does not forward the caller Authorization header and does not catch a thrown fetch.
 - There is no `/metrics` route.
