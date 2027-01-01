@@ -27,11 +27,11 @@ def main() -> int:
             print(f"{path} still points at namespace red-rover", file=sys.stderr)
             return 1
     deployment = (BASE / "deployment.yaml").read_text()
-    if "semantic-gateway.knowledge.svc:8080" not in deployment:
-        print("deployment.yaml must call semantic-gateway.knowledge.svc:8080", file=sys.stderr)
+    if "semantic-gateway.foundations.svc:8080" not in deployment:
+        print("deployment.yaml must call semantic-gateway.foundations.svc:8080", file=sys.stderr)
         return 1
-    if "projector.knowledge.svc:8080" not in deployment:
-        print("deployment.yaml must call projector.knowledge.svc:8080", file=sys.stderr)
+    if "projector.foundations.svc:8080" not in deployment:
+        print("deployment.yaml must call projector.foundations.svc:8080", file=sys.stderr)
         return 1
     dockerfile = ROOT / "deploy" / "docker" / "Dockerfile"
     if not dockerfile.exists():

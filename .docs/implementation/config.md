@@ -51,8 +51,8 @@
 | `PORT` | `4177` |
 | `FOUNDATION_BUCKET` | ConfigMap `document-hub` key `foundationBucket` |
 | `PRODUCT_BUCKET` | ConfigMap key `productBucket` |
-| `GATEWAY_URL` | `http://semantic-gateway.knowledge.svc:8080` |
-| `PROJECTOR_URL` | `http://projector.knowledge.svc:8080` |
+| `GATEWAY_URL` | `http://semantic-gateway.foundations.svc:8080` |
+| `PROJECTOR_URL` | `http://projector.foundations.svc:8080` |
 | `ENVIRONMENT_ID` | ConfigMap key `environmentId` |
 | `REQUIRE_AUTH` | `true` |
 

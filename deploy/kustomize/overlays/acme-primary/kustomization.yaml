@@ -1,9 +1,8 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: apps
+namespace: foundations
 resources:
   - ../../base
-  - configmap.yaml
 images:
   - name: red-rover/document-hub
     newName: 000000000000.dkr.ecr.us-east-1.amazonaws.com/red-rover/acme/primary/app
@@ -16,3 +15,10 @@ patches:
       - op: replace
         path: /spec/rules/0/host
         value: hub.internal.acme-primary.example
+  - target:
+      kind: ConfigMap
+      name: document-hub
+    patch: |
+      - op: replace
+        path: /data/environmentId
+        value: acme-primary

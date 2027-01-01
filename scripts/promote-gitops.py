@@ -35,7 +35,7 @@ def main() -> None:
             f"""\
             apiVersion: kustomize.config.k8s.io/v1beta1
             kind: Kustomization
-            namespace: apps
+            namespace: foundations
             resources:
               - serviceaccount.yaml
               - deployment.yaml
@@ -62,7 +62,7 @@ def main() -> None:
             kind: ConfigMap
             metadata:
               name: document-hub
-              namespace: apps
+              namespace: foundations
             data:
               environmentId: {env_id}
               foundationBucket: REPLACE_WITH_FOUNDATION_DOCS_BUCKET

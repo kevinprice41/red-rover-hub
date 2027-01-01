@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: document-hub
-  namespace: apps
+  namespace: foundations
   labels:
     app.kubernetes.io/name: document-hub
     app.kubernetes.io/part-of: document-hub
@@ -48,9 +48,9 @@ spec:
                   name: document-hub
                   key: productBucket
             - name: GATEWAY_URL
-              value: http://semantic-gateway.knowledge.svc:8080
+              value: http://semantic-gateway.foundations.svc:8080
             - name: PROJECTOR_URL
-              value: http://projector.knowledge.svc:8080
+              value: http://projector.foundations.svc:8080
             - name: ENVIRONMENT_ID
               valueFrom:
                 configMapKeyRef:

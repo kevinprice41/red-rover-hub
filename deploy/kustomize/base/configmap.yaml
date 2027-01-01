@@ -2,7 +2,7 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: document-hub
-  namespace: apps
+  namespace: foundations
 data:
   environmentId: local
   foundationBucket: REPLACE_WITH_FOUNDATION_DOCS_BUCKET
