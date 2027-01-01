@@ -166,6 +166,7 @@ export type ParsedDocument = {
   findings: Finding[];
   versionId: string;
   contentHash: string;
+  labels: string[];
 };
 
 export type LibraryDocument = {

@@ -13,6 +13,9 @@ export type Settings = {
   projectorUrl: string;
   environmentId: string;
   issuerUrl: string;
+  jwksUrl: string;
+  audience: string;
+  rbacUrl: string;
   requireAuth: boolean;
   docsRoot: string;
   webRoot: string;
@@ -31,6 +34,9 @@ export function loadSettings(): Settings {
     projectorUrl: (process.env.PROJECTOR_URL || "").replace(/\/$/, ""),
     environmentId: process.env.ENVIRONMENT_ID || "local",
     issuerUrl: (process.env.ISSUER_URL || "").replace(/\/$/, ""),
+    jwksUrl: (process.env.JWKS_URL || "").replace(/\/$/, ""),
+    audience: process.env.TOKEN_AUDIENCE || "document-hub",
+    rbacUrl: (process.env.RBAC_URL || "http://rbac.foundations.svc:8080").replace(/\/$/, ""),
     requireAuth: process.env.REQUIRE_AUTH === "true",
     docsRoot: path.join(repoRoot, ".docs"),
     webRoot: path.join(here, "../../dist/web"),

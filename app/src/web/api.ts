@@ -1,8 +1,14 @@
+function authHeaders(): Record<string, string> {
+  const token = sessionStorage.getItem("rr.token") || "";
+  return token ? { authorization: `Bearer ${token}` } : {};
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
     headers: {
       "content-type": "application/json",
+      ...authHeaders(),
       ...(init?.headers || {}),
     },
   });
@@ -41,7 +47,7 @@ export const api = {
   project: (productId: string) => request(`/v1/products/${productId}/project`, { method: "POST" }),
   docs: () => request<{ pages: string[] }>("/api/docs"),
   docPage: async (page: string) => {
-    const response = await fetch(`/api/docs/${page}`);
+    const response = await fetch(`/api/docs/${page}`, { headers: authHeaders() });
     if (!response.ok) throw new Error("documentation page missing");
     return response.text();
   },

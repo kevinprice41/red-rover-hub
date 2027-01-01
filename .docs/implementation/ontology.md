@@ -15,7 +15,7 @@ Product ontology keys recognized by `isProductOntologyKey`: `extension.yaml`, `m
 
 ## Foundation read
 
-`GET /v1/ontology` reads these files under `documentation/foundation/<release>/ontology/`:
+`GET /v1/ontology` authenticates and requires `read` on `rr:foundation`. It reads these files under `documentation/foundation/<release>/ontology/`:
 
 - `manifest.yaml`
 - `types.yaml`
@@ -42,7 +42,7 @@ A scope with object pins in `manifest.yaml` loads versioned objects, falling bac
 
 If the manifest has any object pins, the product extension is composed from those objects. Otherwise `extension.yaml` is parsed.
 
-`productOntologyPayload` returns product id, factory release, client and industry ids, object pins, object bodies, generated reference Markdown, foundation payload, merged extension, product-only extension, scope ontologies, predicates, writable kinds, immutable layers, and the manifest key.
+`GET /v1/products/:id/ontology` authenticates, authorizes the product, and requires `read` on `rr:product:<id>`. `productOntologyPayload` returns product id, factory release, client and industry ids, object pins, object bodies, generated reference Markdown, foundation payload, merged extension, product-only extension, scope ontologies, predicates, writable kinds, immutable layers, and the manifest key.
 
 ## Validation
 
@@ -63,7 +63,7 @@ A product class must subclass a known class and cannot subclass itself. A produc
 7. Write current object YAML and `ontology/reference/<kind>/<name>.md`.
 8. Write composed `extension.yaml`.
 
-`PUT /v1/ontology` with `object` or `objects` uses this path without replace. `PUT` with `raw` parses an extension and calls `writeProductExtension`, which writes with replace.
+`PUT /v1/ontology` with `object` or `objects` uses this path without replace. `PUT` with `raw` parses an extension and calls `writeProductExtension`, which writes with replace. A foundation key is 403 before authentication. A product write requires `write` on `rr:product:<id>`.
 
 Object writes pin `subclassOf`, `domain`, `range`, and `targetClass` to current versions when the caller omitted a version.
 

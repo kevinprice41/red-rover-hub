@@ -1,6 +1,6 @@
 # Local
 
-The server does not load `.env`. Export the values from `app/.env.example` or rely on defaults.
+The server does not load `.env`. Export the values from `app/.env.example` or rely on defaults. Default `REQUIRE_AUTH` is false, so the process treats the caller as `local` with grant `rr` and full actions.
 
 ## Source process
 
@@ -49,6 +49,8 @@ PROJECTOR_URL=http://127.0.0.1:8082
 ```
 
 Without those URLs, graph reads use the draft weave and projection requests return `requested: false`.
+
+To require auth locally, set `REQUIRE_AUTH=true`, `ISSUER_URL`, and optionally `JWKS_URL`, `TOKEN_AUDIENCE`, and `RBAC_URL`. The validator UI sends `Authorization` only when `sessionStorage` key `rr.token` is set.
 
 ## Checks
 

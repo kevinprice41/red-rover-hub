@@ -58,6 +58,23 @@ spec:
                   key: environmentId
             - name: REQUIRE_AUTH
               value: "true"
+            - name: ISSUER_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: document-hub
+                  key: issuerUrl
+            - name: JWKS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: document-hub
+                  key: jwksUrl
+            - name: TOKEN_AUDIENCE
+              value: document-hub
+            - name: RBAC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: document-hub
+                  key: rbacUrl
           readinessProbe:
             httpGet:
               path: /readyz

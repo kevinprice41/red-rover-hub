@@ -7,7 +7,7 @@ There is no separate unit-test runner. `npm run check` executes `app/src/server/
 Working tree after this review:
 
 - `npm run typecheck` passed
-- `npm run check` passed with `documents: 139`, `productAEdges: 312`, `productBUnmet: []`, `updates: 0`
+- `npm run check` passed with `documents: 142`, `productAEdges: 315`, `productBUnmet: []`, `updates: 1`
 - `npm run build` passed
 - `python3 scripts/check-manifests.py` printed `parsed 6 manifests`
 
@@ -30,10 +30,13 @@ Weave and seed:
 - Neighborhood from SYM-01 reaches CMP-01 through `implements`
 - Product-a unmet requirements empty
 
-Parse and auth:
+Parse, labels, and auth:
 
 - `applyLink` adds a `specifies` edge
-- Unsigned bearer with product-a scope rejects product-b
+- Default product labels and frontmatter `labels` union onto the parsed document
+- `labels` frontmatter is not a weave predicate
+- Unsigned bearer is 401 when auth is required
+- RS256 tokens against a local JWKS and RBAC mock: Alex reads requirements and is denied architecture; Blair reads architecture and is denied requirements; Casey writes a requirement and is denied an architecture write; a nested deny hides architecture; `GET /v1/products` hides unreadable products; search hits stay inside the caller grant
 
 HTTP, with `HUB_NO_LISTEN=1` and auth off:
 
@@ -49,4 +52,4 @@ The check writes product-a `RecordOwner` with `note: self-check`. The seed curre
 
 ## Gaps
 
-The suite does not start a gateway, projector, or S3 lake. It does not run hydration. It does not send Authorization on HTTP calls. It does not assert JWT signature verification, because the service does not verify signatures.
+The suite does not start a gateway, projector, or S3 lake. It does not run hydration. The auth-off HTTP calls do not send Authorization. The suite does not call a live Keycloak or the cluster RBAC service. It does not assert `GET /v1/access/me`.

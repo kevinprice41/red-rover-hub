@@ -18,11 +18,11 @@ The nav label for documentation is Design.
 
 ## API client
 
-`api.ts` calls `/v1` with JSON. It does not send `Authorization`. `api.session()` calls `/v1/status`, not `/api/session`. The status bar therefore shows gateway ready from `/v1/status`.
+`api.ts` calls `/v1` with JSON. It reads `sessionStorage` key `rr.token` and, when that value is non-empty, sends `Authorization: Bearer <token>`. Documentation file reads also send that header. The UI does not write `rr.token` and does not call `GET /v1/access/me`. `api.session()` calls `/v1/status`, not `/api/session`. The status bar therefore shows gateway ready from `/v1/status`. With `REQUIRE_AUTH=true` and an empty `rr.token`, authenticated `/v1` calls receive 401 while `/v1/status` still loads.
 
 ## Pages
 
-Library loads `/v1/products/:id`, searches `/v1/products/:id/search`, and lists product collections plus foundation documents.
+Library loads `/v1/products/:id`, searches `/v1/products/:id/search`, and lists product collections plus foundation documents. Those responses already drop documents the caller cannot read. The product picker still uses the unauthenticated `/v1/status` product list.
 
 Document loads `/v1/documents` with `productId`, then neighborhood, then foundation hops for neighborhood edges whose relation is in the UI set `conformsTo`, `usesTechnology`, `extends`, `constrainedBy`, `constrains`, `deployedTo`. That UI set is smaller than `FOUNDATION_HOPS` in `model.ts`, which also includes `employs`, `enhances`, `maySelect`, and `permits`. Writable documents show a textarea and Save. Foundation documents and design-system aliases are read-only.
 

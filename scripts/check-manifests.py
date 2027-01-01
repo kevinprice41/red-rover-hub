@@ -33,6 +33,10 @@ def main() -> int:
     if "projector.foundations.svc:8080" not in deployment:
         print("deployment.yaml must call projector.foundations.svc:8080", file=sys.stderr)
         return 1
+    for required in ("ISSUER_URL", "JWKS_URL", "TOKEN_AUDIENCE", "RBAC_URL"):
+        if required not in deployment:
+            print(f"deployment.yaml must set {required}", file=sys.stderr)
+            return 1
     dockerfile = ROOT / "deploy" / "docker" / "Dockerfile"
     if not dockerfile.exists():
         print("Dockerfile missing", file=sys.stderr)

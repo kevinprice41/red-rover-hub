@@ -9,6 +9,7 @@ solutions:
   - eks
   - bedrock
   - clickhouse
+  - rbac
 contracts:
   - PLAT-NETWORK
   - PLAT-DOCUMENT-STORE
@@ -17,3 +18,4 @@ contracts:
   - PLAT-EKS
   - PLAT-BEDROCK
   - PLAT-CLICKHOUSE
+  - PLAT-RBAC

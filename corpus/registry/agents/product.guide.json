@@ -1,0 +1,13 @@
+{
+  "id": "product.guide",
+  "version": "1.0.0",
+  "kind": "agent",
+  "name": "Product guide",
+  "description": "Sibling product-a agent used to show nested deny of one agent.",
+  "scope": "product-a",
+  "labels": ["rr:product:product-a:registry:agents:product.guide"],
+  "tools": ["record.read@1.0.0"],
+  "skills": ["owner-only-record@1"],
+  "modelAlias": "decision",
+  "outputSchema": {"component": "string", "version": "string", "entityId": "string"}
+}

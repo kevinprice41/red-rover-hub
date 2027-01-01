@@ -6,7 +6,7 @@
 
 ## Parsed document
 
-Address, `id`, `envelope`, `body`, `raw`, `sections`, `tables`, `edges`, `findings`, `versionId`, `contentHash`.
+Address, `id`, `envelope`, `body`, `raw`, `sections`, `tables`, `edges`, `findings`, `versionId`, `contentHash`, `labels`.
 
 ## Edge
 
@@ -45,6 +45,10 @@ Coverage also looks for `code.digest`. Hub parse does not emit that code.
 ## Lake object
 
 `key`, `body`, `versionId`, optional `etag`, `bucket`.
+
+## Access
+
+`sub`, `actions`, `grants`, `denies`. `GET /v1/access/me` returns those fields for the current caller. Local auth-off access is `sub=local`, actions `read`, `query`, `write`, `run`, `admin`, grant `rr`, empty denies.
 
 ## Status
 

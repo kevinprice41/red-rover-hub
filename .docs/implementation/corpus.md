@@ -30,11 +30,11 @@ corpus/
 
 ## Seed documents
 
-`loadDocuments` currently returns 139 documents. That set is foundation and product Markdown that `parseKey` accepts, plus the virtual product-a design-system alias. `documentation/clients/CLI-01/design-system/DS-01.md` is the alias source. `documentation/products/product-a/ontology/reference/concepts/RecordOwner.md` is not a hub document.
+`loadDocuments` currently returns 142 documents. That set is foundation and product Markdown that `parseKey` accepts, plus the virtual product-a design-system alias. `documentation/clients/CLI-01/design-system/DS-01.md` is the alias source. `documentation/products/product-a/ontology/reference/concepts/RecordOwner.md` is not a hub document.
 
 Product-a has a complete chain from evidence through release, including world documents and registry agents, skills, tools, and workflows. Product-b is smaller and includes registry component `CMP-02` and script `SCR-02`.
 
-Foundation `2026.12` holds decisions, design-system primitives, SDLC workflows, stack capabilities, registry pages, and ontology files. Platform `env-184` holds contracts and installed registry skills and tools.
+Foundation `2026.12` holds decisions, design-system primitives, SDLC workflows, stack capabilities, registry pages, and ontology files. Access pages in that seed are `ADR-CLAIMS-ACCESS`, `STACK-ACCESS-MGMT`, and `WF-ACCESS`. Platform `env-184` holds contracts, including `PLAT-RBAC`, and installed registry skills and tools.
 
 ## Clients and industries
 

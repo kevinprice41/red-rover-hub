@@ -8,7 +8,7 @@
 - Coverage
 - Findings
 
-The `/v1` updates route uses coverage and validation from the graph client. Findings are `validation.manifestFindings` when present, otherwise `weave.findings`.
+The `/v1` updates route uses coverage and validation from the graph client against the readable product weave. Findings are `validation.manifestFindings` when present, otherwise `weave.findings`.
 
 ## Items
 
