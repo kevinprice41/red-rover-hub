@@ -1,6 +1,6 @@
 # Deploy
 
-This repository owns the image and Kubernetes manifests. Cluster GitOps lives in `red-rover-gitops`. The current GitOps tree has no `document-hub` Deployment. Harness manifests still set `DOCUMENT_HUB_URL` to `http://document-hub.foundations.svc:4177`.
+This repository owns the image and Kubernetes manifests. Cluster GitOps lives in `red-rover-gitops`. GitOps `platform/instances/hub.yaml` installs Deployment `document-hub` and Service `document-hub` on port 4177. Harness manifests set `DOCUMENT_HUB_URL` to `http://document-hub.foundations.svc:4177`.
 
 ## Image
 

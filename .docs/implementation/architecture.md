@@ -81,7 +81,7 @@ Write refusals on `PUT /v1/documents`:
 | --- | --- |
 | `red-rover-hub` | Document service, validator UI, seed lake, executable registry, image, Kubernetes manifests |
 | `red-rover-graph` | Projector, runtime, gateway |
-| `red-rover-gitops` | Cluster desired state. Current tree has no `document-hub` Deployment |
+| `red-rover-gitops` | Cluster desired state. `platform/instances/hub.yaml` installs Deployment `document-hub` and Service port 4177 |
 | `red-rover-platform` | Document buckets, change queue, Pod Identity, ECR |
 
 ## Cluster shape in this repository
