@@ -55,7 +55,7 @@ Hub parse never emits `code.digest`. Draft coverage therefore reports an empty d
 
 `searchWeave` requires a non-empty query. It keeps documents whose name, body, or id contains the needle as a substring, case-insensitive. Optional `collection` filters. `options.stage` is accepted and unused. It keeps the first 20 matches in weave document order. Hits are `{ id, name, snippet }` with snippet the first 180 characters of collapsed body whitespace.
 
-The `/v1` search route may then filter by stage and collection.
+The `/v1` search route first drops documents the caller cannot `read`, then may filter by stage and collection.
 
 ## Neighborhood
 

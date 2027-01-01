@@ -20,10 +20,14 @@ flowchart TB
     Weave["loadDocuments + buildWeave"]
     Lake["Filesystem or S3 lake"]
     Graph["graph client"]
+    Auth["JWKS verify + RBAC access"]
   end
 
   UI["Validator UI"] --> HTTP
   HTTP --> Svc
+  Svc --> Auth
+  Auth --> JWKS["ISSUER_URL / JWKS_URL"]
+  Auth --> RBAC["RBAC_URL"]
   Svc --> Lake
   Svc --> Weave
   Weave --> Lake
@@ -34,9 +38,9 @@ flowchart TB
 
 ## In-process wiring
 
-`index.ts` starts telemetry, loads settings, opens the lake, mounts `/v1` from `createService(settings, lake)`, and serves static UI files.
+`index.ts` starts telemetry, loads settings, opens the lake, mounts `/v1` from `createService(settings, lake)`, and serves static UI files. When `REQUIRE_AUTH=true`, `/v1` authenticates with JWKS and loads caller grants from RBAC before document reads and writes.
 
-Each `/v1` product read that needs a weave calls `loadDocuments(lake)` and `buildWeave(documents, productId)`. The weave is rebuilt on every request. There is no in-memory document cache.
+Each `/v1` product read that needs a weave calls `loadDocuments(lake)` and `buildWeave(documents, productId)`. Product list, library, stage, graph, search, coverage, validation, updates, and generation then drop documents the caller cannot `read`. The weave is rebuilt on every request. There is no in-memory document cache.
 
 Graph reads call the gateway when `GATEWAY_URL` is set. A failed or missing gateway falls back to the draft weave and may include `gatewayError`.
 
@@ -65,7 +69,7 @@ Write refusals on `PUT /v1/documents`:
 | Non-product hub document | 403 Only product documents may be written |
 | Virtual product design-system path | 403 Edit the client-owned design system |
 
-Those four checks run before `authorizeProduct`. An unauthenticated caller with `REQUIRE_AUTH=true` still receives those 403 responses.
+`PUT /v1/documents` authenticates and authorizes the product before those four checks. An unauthenticated caller with `REQUIRE_AUTH=true` receives 401. After parse, the route requires `write` on the document labels.
 
 ## Design-system alias
 

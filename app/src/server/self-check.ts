@@ -1,4 +1,7 @@
+import { createServer } from "node:http";
+import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { authenticate, authorizeProduct } from "./auth.js";
+import { createService } from "./service.js";
 import { loadSettings } from "./config.js";
 import { isProductWrite, parseKey } from "./identity.js";
 import { openLake } from "./lake.js";
@@ -66,18 +69,144 @@ const linked = applyLink(raw, "specifies", "REQ-01");
 const parsed = parseDocument(flowKey, linked);
 assert(parsed?.edges.some((edge) => edge.relation === "specifies"), "specifies edge parsed");
 
-const token = (payload: Record<string, unknown>) =>
-  `h.${Buffer.from(JSON.stringify(payload)).toString("base64url")}.s`;
-const authSettings = { ...loadSettings(), requireAuth: true, environmentId: "local", issuerUrl: "" };
-const scoped = authenticate(authSettings, `Bearer ${token({ sub: "agent", environment: "local", products: ["product-a"] })}`);
-authorizeProduct(scoped, "product-a");
-let denied = false;
-try {
-  authorizeProduct(scoped, "product-b");
-} catch {
-  denied = true;
+const labelsDoc = parseDocument(
+  flowKey,
+  `---\nid: FLOW-01\ntype: DesignFlow\nname: Flow\nstatus: draft\nschemaVersion: "1.0"\nlabels:\n  - rr:product:product-a:hub:product-design:FLOW-01\n---\n# Flow\n`,
+);
+assert(labelsDoc?.labels.includes("rr:product:product-a:hub:product-design"), "default product labels");
+assert(labelsDoc?.labels.includes("rr:product:product-a:hub:product-design:FLOW-01"), "frontmatter labels union");
+assert(!labelsDoc?.edges.some((edge) => edge.relation === "labels"), "labels frontmatter is not a predicate");
+
+const { publicKey, privateKey } = await generateKeyPair("RS256");
+const jwk = await exportJWK(publicKey);
+jwk.kid = "self-check";
+jwk.alg = "RS256";
+jwk.use = "sig";
+const issuer = "http://127.0.0.1:0/realms/red-rover";
+const accessBySub: Record<string, { actions: string[]; grants: string[]; denies: string[] }> = {
+  "user-184": {
+    actions: ["read", "query"],
+    grants: ["rr:product:product-a:hub:requirements", "rr:product:product-a:hub:evidence", "rr:class:product"],
+    denies: [],
+  },
+  "user-185": {
+    actions: ["read", "query"],
+    grants: ["rr:product:product-a:hub:architecture", "rr:class:product"],
+    denies: [],
+  },
+  "user-186": {
+    actions: ["read", "query", "write"],
+    grants: ["rr:product:product-a:hub:requirements", "rr:product:product-a:hub:evidence", "rr:class:product"],
+    denies: [],
+  },
+  "user-deny": {
+    actions: ["read", "query"],
+    grants: ["rr:product:product-a", "rr:class:product"],
+    denies: ["rr:product:product-a:hub:architecture"],
+  },
+};
+const mock = createServer((req, res) => {
+  const url = req.url || "";
+  if (url.endsWith("/protocol/openid-connect/certs")) {
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ keys: [jwk] }));
+    return;
+  }
+  const match = url.match(/\/v1\/subjects\/([^/]+)\/access/);
+  if (match) {
+    const sub = decodeURIComponent(match[1]);
+    const access = accessBySub[sub] || { actions: [], grants: [], denies: [] };
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ sub, ...access }));
+    return;
+  }
+  res.statusCode = 404;
+  res.end();
+});
+await new Promise<void>((resolve) => mock.listen(0, "127.0.0.1", resolve));
+const mockPort = (mock.address() as { port: number }).port;
+const mockIssuer = `http://127.0.0.1:${mockPort}/realms/red-rover`;
+const authSettings = {
+  ...loadSettings(),
+  requireAuth: true,
+  environmentId: "local",
+  issuerUrl: mockIssuer,
+  jwksUrl: `${mockIssuer}/protocol/openid-connect/certs`,
+  rbacUrl: `http://127.0.0.1:${mockPort}`,
+  audience: "document-hub",
+};
+async function sign(sub: string) {
+  return new SignJWT({ sub, environment: "local" })
+    .setProtectedHeader({ alg: "RS256", kid: "self-check" })
+    .setIssuer(mockIssuer)
+    .setAudience("document-hub")
+    .setExpirationTime("5m")
+    .sign(privateKey);
 }
-assert(denied, "product scope rejects another product");
+const unsigned = `h.${Buffer.from(JSON.stringify({ sub: "user-184" })).toString("base64url")}.s`;
+let unsignedRejected = false;
+try {
+  await authenticate(authSettings, `Bearer ${unsigned}`);
+} catch (error) {
+  unsignedRejected = (error as { status?: number }).status === 401;
+}
+assert(unsignedRejected, "unsigned token is 401 when auth is required");
+const alexCaller = await authenticate(authSettings, `Bearer ${await sign("user-184")}`);
+authorizeProduct(alexCaller, "product-a");
+
+const authApp = createService(authSettings, lake);
+async function authCall(path: string, sub: string, init?: RequestInit) {
+  const headers = { authorization: `Bearer ${await sign(sub)}`, ...(init?.headers || {}) };
+  const response = await authApp.request(path, { ...init, headers });
+  const body = await response.json().catch(() => ({}));
+  return { status: response.status, body: body as Record<string, unknown> };
+}
+const alexReq = await authCall("/documents?key=documentation/products/product-a/requirements/REQ-01.md", "user-184");
+assert(alexReq.status === 200, "Alex can read a product-a requirement");
+const alexArch = await authCall("/documents?key=documentation/products/product-a/architecture/ADR-01.md", "user-184");
+assert(alexArch.status === 403, "Alex cannot read architecture");
+const blairArch = await authCall("/documents?key=documentation/products/product-a/architecture/ADR-01.md", "user-185");
+assert(blairArch.status === 200, "Blair can read architecture");
+const blairReq = await authCall("/documents?key=documentation/products/product-a/requirements/REQ-01.md", "user-185");
+assert(blairReq.status === 403, "Blair cannot read requirements");
+const caseyWrite = await authCall("/documents", "user-186", {
+  method: "PUT",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    key: "documentation/products/product-a/requirements/REQ-01.md",
+    raw: (await lake.get("documentation/products/product-a/requirements/REQ-01.md"))?.body,
+  }),
+});
+assert(caseyWrite.status === 200, "Casey can write a requirement");
+const caseyArchWrite = await authCall("/documents", "user-186", {
+  method: "PUT",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({
+    key: "documentation/products/product-a/architecture/ADR-01.md",
+    raw: (await lake.get("documentation/products/product-a/architecture/ADR-01.md"))?.body,
+  }),
+});
+assert(caseyArchWrite.status === 403, "Casey cannot write architecture");
+const denyArch = await authCall("/documents?key=documentation/products/product-a/architecture/ADR-01.md", "user-deny");
+assert(denyArch.status === 403, "nested deny hides architecture under a product-a grant");
+const denyReq = await authCall("/documents?key=documentation/products/product-a/requirements/REQ-01.md", "user-deny");
+assert(denyReq.status === 200, "nested deny keeps requirements");
+const alexProducts = await authCall("/products", "user-184");
+assert(
+  ((alexProducts.body.products as { id: string }[]) || []).some((item) => item.id === "product-a"),
+  "Alex sees product-a",
+);
+assert(
+  !((alexProducts.body.products as { id: string }[]) || []).some((item) => item.id === "product-b"),
+  "GET /v1/products hides products the caller cannot read",
+);
+const alexSearch = await authCall("/products/product-a/search?q=requirement", "user-184");
+assert(
+  ((alexSearch.body.hits as { id: string }[]) || []).every((hit) => !hit.id.includes("ADR-")),
+  "search returns the intersection of query filters and RBAC access",
+);
+mock.close();
+void issuer;
 
 process.env.HUB_NO_LISTEN = "1";
 const { app } = await import("./index.js");

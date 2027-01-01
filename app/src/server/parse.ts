@@ -7,6 +7,7 @@ import {
   type ParsedDocument,
 } from "../shared/model.js";
 import { hubId, parseKey } from "./identity.js";
+import { resolveLabels } from "./labels.js";
 
 const FRONTMATTER = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/;
 const HEADING = /^(#{1,6})\s+(.+?)\s*$/;
@@ -95,6 +96,7 @@ export function parseDocument(
     findings,
     versionId,
     contentHash: contentHash(raw),
+    labels: resolveLabels(address, envelope),
   };
 }
 
@@ -167,7 +169,7 @@ function extractEdges(
   const sectionEdges = new Map<string, Edge>();
 
   for (const [key, value] of Object.entries(envelope)) {
-    if (["id", "type", "name", "status", "schemaVersion"].includes(key)) continue;
+    if (["id", "type", "name", "status", "schemaVersion", "labels"].includes(key)) continue;
     if (!Array.isArray(value)) continue;
     if (!predicates.has(key)) {
       findings.push({

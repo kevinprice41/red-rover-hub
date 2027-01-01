@@ -1,6 +1,6 @@
 # Graph
 
-`graph.ts` is the hub's graph client. When `GATEWAY_URL` is set, it POSTs `{GATEWAY_URL}/v1/tools/{tool}` with JSON args and forwards `Authorization` when present. A non-OK response uses `body.detail` when that field is a string, otherwise `"<status> <tool>"`. A thrown fetch becomes `{ ok: false, error }`. Missing `GATEWAY_URL` returns null and the caller uses the draft weave.
+`graph.ts` is the hub's graph client. When `GATEWAY_URL` is set, it POSTs `{GATEWAY_URL}/v1/tools/{tool}` with JSON args and forwards `Authorization` when present. A non-OK response uses `body.detail` when that field is a string, otherwise `"<status> <tool>"`. A thrown fetch becomes `{ ok: false, error }`. Missing `GATEWAY_URL` returns null and the caller uses the draft weave. Product graph, search, coverage, validation, and updates routes pass a weave already filtered to documents the caller can `read`. Draft fallback therefore stays inside that set. A successful gateway payload is returned as received.
 
 `gatewayReady` GETs `{GATEWAY_URL}/readyz` and is false when the URL is empty or the request fails.
 

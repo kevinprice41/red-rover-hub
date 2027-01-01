@@ -7,3 +7,6 @@ data:
   environmentId: local
   foundationBucket: REPLACE_WITH_FOUNDATION_DOCS_BUCKET
   productBucket: REPLACE_WITH_PRODUCT_DOCS_BUCKET
+  issuerUrl: https://auth.REPLACE_WITH_ENVIRONMENT_DOMAIN/realms/red-rover
+  jwksUrl: http://keycloak.identity.svc:8080/realms/red-rover/protocol/openid-connect/certs
+  rbacUrl: http://rbac.foundations.svc:8080

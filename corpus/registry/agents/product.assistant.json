@@ -5,6 +5,7 @@
   "name": "Product assistant",
   "description": "Say where the caller left off, under ownership rules.",
   "scope": "product-a",
+  "labels": ["rr:product:product-a:registry:agents:product.assistant"],
   "tools": ["record.read@1.0.0", "get_context@1", "registry.query@1", "registry.get@1"],
   "skills": ["cite-generation@1", "owner-only-record@1", "query-registry@1"],
   "modelAlias": "decision",

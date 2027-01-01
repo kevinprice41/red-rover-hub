@@ -34,7 +34,8 @@ red-rover-hub/
 | `app/index.html` | Validator shell |
 | `app/src/server/index.ts` | Process entry, health, `/v1`, docs routes, static UI |
 | `app/src/server/config.ts` | Settings |
-| `app/src/server/auth.ts` | Bearer decode and product scope |
+| `app/src/server/auth.ts` | JWKS verify, RBAC access load, label authorize, product scope |
+| `app/src/server/labels.ts` | Default document labels and frontmatter union |
 | `app/src/server/service.ts` | `/v1` routes |
 | `app/src/server/lake.ts` | Filesystem and S3 lakes |
 | `app/src/server/identity.ts` | Path grammar |
@@ -62,7 +63,7 @@ red-rover-hub/
 | `deploy/docker/Dockerfile` | Node 22 image, user 65532, copies corpus and `.docs` |
 | `deploy/kustomize/base/` | ServiceAccount, ConfigMap, Deployment, Service, Ingress |
 | `deploy/kustomize/overlays/acme-primary/` | Environment overlay: ECR image pin and Ingress host |
-| `scripts/check-manifests.py` | Parse base manifests, reject leftover names and `red-rover.svc`, require gateway and projector URLs |
+| `scripts/check-manifests.py` | Parse base manifests, reject leftover names and `red-rover.svc`, require gateway and projector URLs, require `ISSUER_URL`, `JWKS_URL`, `TOKEN_AUDIENCE`, and `RBAC_URL` |
 | `scripts/promote-gitops.py` | Write GitOps product overlay and open a PR |
 | `scripts/local-graph.py` | Project the hub corpus and serve gateway plus projector from one memory store |
 | `.github/workflows/ci.yaml` | Typecheck, check, build, manifest parse |
@@ -71,6 +72,6 @@ red-rover-hub/
 
 ## Package dependencies
 
-Runtime: AWS S3 client, Hono, Node server adapter, OpenTelemetry, React, yaml.
+Runtime: AWS S3 client, Hono, Node server adapter, jose, OpenTelemetry, React, yaml.
 
 Dev: TypeScript, Vite, tsx, concurrently, React types.

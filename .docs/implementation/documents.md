@@ -18,7 +18,7 @@ Level-2 headings split sections. Markdown tables become named row lists. Parse d
 
 Allowed predicates are `FACTORY_PREDICATES` plus extra predicates from the composed product ontology.
 
-Envelope keys `id`, `type`, `name`, `status`, and `schemaVersion` are ignored. Other envelope values that are not arrays are ignored. Array keys outside the predicate set record `schema.closed`. Allowed keys become frontmatter edges. Tokens are resolved immediately to hub ids.
+Envelope keys `id`, `type`, `name`, `status`, `schemaVersion`, and `labels` are ignored. Other envelope values that are not arrays are ignored. Array keys outside the predicate set record `schema.closed`. Allowed keys become frontmatter edges. Tokens are resolved immediately to hub ids. `labels` is not a predicate.
 
 A level-2 heading whose name is an allowed predicate contributes body edges from markdown links and bare `- token` lines.
 
@@ -52,9 +52,22 @@ Origins: `frontmatter`, `body`, `wikilink`, `structural`.
 
 `applyLink` requires frontmatter. It appends the target to the predicate list if missing, rewrites YAML, and adds a `## predicate` section when missing. If the heading exists and the body does not already contain the target string, it replaces the heading line with the heading plus a `- target` line. It does not insert into an existing section body beyond that replacement.
 
+## Labels
+
+`resolveLabels` in `app/src/server/labels.ts` builds the document label set after parse.
+
+| Address | Default labels |
+| --- | --- |
+| Foundation document | `rr:foundation`, `rr:foundation:hub`, `rr:foundation:hub:<collection>`, `rr:class:internal` |
+| Foundation registry page | those labels plus `rr:foundation:registry:<kind>` |
+| Product document | `rr:product:<productId>`, `rr:product:<productId>:hub`, `rr:product:<productId>:hub:<collection>`, `rr:class:product` |
+| Product registry page | those labels plus `rr:product:<productId>:registry:<kind>` |
+
+Frontmatter `labels`, when it is an array, appends extra labels. Duplicates and empty strings are dropped. The seed corpus currently relies on the default labels. HTTP reads require `read` on every resolved label. HTTP writes require `write` on every resolved label.
+
 ## Record fields
 
-Parsed document: address, id, envelope, body, raw, sections, tables, edges, findings, versionId, contentHash.
+Parsed document: address, id, envelope, body, raw, sections, tables, edges, findings, versionId, contentHash, labels.
 
 Finding: `code`, `subject`, `statement`, optional `evidence`.
 

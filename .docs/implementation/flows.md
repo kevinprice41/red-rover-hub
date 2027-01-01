@@ -8,12 +8,17 @@ Current flows as implemented.
 sequenceDiagram
   participant UI as Validator UI
   participant Hub as document-hub
+  participant KC as Keycloak JWKS
+  participant RBAC as rbac
   participant Lake as Lake
   participant GW as semantic-gateway
   UI->>Hub: GET /v1/documents?key&productId
-  Hub->>Hub: parseKey and authorize
+  Hub->>Hub: parseKey
+  Hub->>KC: JWKS RS256 verify when REQUIRE_AUTH=true
+  Hub->>RBAC: GET /v1/subjects/{sub}/access
   Hub->>Lake: cited version or live get
   Hub->>Hub: parse with composed ontology extras
+  Hub->>Hub: authorize read on document labels
   alt GATEWAY_URL set and get_document succeeds
     Hub->>GW: POST /v1/tools/get_document
     GW-->>Hub: record and body
@@ -23,7 +28,7 @@ sequenceDiagram
   Hub-->>UI: document, writable, cited, graph
 ```
 
-If a product projection `current.json` and generation manifest exist, GET resolves the cited `versionId` from manifest sources. This checkout has no product-a or product-b pointer, so seed product reads return the live file.
+If a product projection `current.json` and generation manifest exist, GET resolves the cited `versionId` from manifest sources. This checkout has no product-a or product-b pointer, so seed product reads return the live file. A caller whose grants do not cover the document labels receives 403. With `REQUIRE_AUTH` unset, the local caller is fully allowed.
 
 ## Write a product document
 
@@ -31,12 +36,16 @@ If a product projection `current.json` and generation manifest exist, GET resolv
 sequenceDiagram
   participant Client
   participant Hub
+  participant KC as Keycloak JWKS
+  participant RBAC as rbac
   participant Lake
   participant Proj as projector
   Client->>Hub: PUT /v1/documents
+  Hub->>KC: JWKS RS256 verify when REQUIRE_AUTH=true
+  Hub->>RBAC: GET /v1/subjects/{sub}/access
+  Hub->>Hub: authorize product
   Hub->>Hub: refuse projection, foundation ontology, non-product, design-system
-  Hub->>Hub: authenticate and authorize product
-  Hub->>Hub: parse, optional stage write check
+  Hub->>Hub: parse, authorize write on labels, optional stage write check
   Hub->>Lake: put key
   Hub->>Proj: POST /project?productId= when PROJECTOR_URL is set
   Hub-->>Client: versionId, parsed document, projection result
@@ -60,7 +69,7 @@ The product path is virtual. GET validates the pin. PUT is forbidden. Product-a 
 
 ## Weave
 
-`loadDocuments()` lists foundation and product keys, parses them, and injects client design-system documents under the virtual product key. `buildWeave()` scopes foundation documents to the `factoryRelease` and `platformRevision` pins, rewrites foundation edge targets, and records unresolved product references as findings.
+`loadDocuments()` lists foundation and product keys, parses them, and injects client design-system documents under the virtual product key. `buildWeave()` scopes foundation documents to the `factoryRelease` and `platformRevision` pins, rewrites foundation edge targets, and records unresolved product references as findings. Product `/v1` list, search, graph, coverage, validation, updates, and generation routes then keep only weave documents whose labels the caller can `read`.
 
 ## Graph read
 
@@ -68,7 +77,7 @@ When `GATEWAY_URL` is set, product graph calls `get_neighborhood` once per produ
 
 ## Ontology write
 
-`PUT /v1/ontology` writes product objects or a product extension. Foundation ontology writes are rejected. Product object writes bump versions, snapshot versions, and sync `extension.yaml` plus reference Markdown. After a successful write the service requests projection.
+`PUT /v1/ontology` writes product objects or a product extension. Foundation ontology writes are rejected before authentication. A product write authenticates, authorizes the product, and requires `write` on `rr:product:<id>`. Product object writes bump versions, snapshot versions, and sync `extension.yaml` plus reference Markdown. After a successful write the service requests projection.
 
 ## Hydration
 

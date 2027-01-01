@@ -11,3 +11,4 @@ Contracts this environment wrote. A product `usesTechnology` link resolves here 
 | [PLAT-EKS](PLAT-EKS.md) | Installed EKS | PLAT-NETWORK |
 | [PLAT-BEDROCK](PLAT-BEDROCK.md) | Installed Bedrock | PLAT-NETWORK, PLAT-EKS, PLAT-IDENTITY |
 | [PLAT-CLICKHOUSE](PLAT-CLICKHOUSE.md) | Installed ClickHouse | PLAT-NETWORK, PLAT-EKS |
+| [PLAT-RBAC](PLAT-RBAC.md) | Installed RBAC | PLAT-IDENTITY, PLAT-CLICKHOUSE |
